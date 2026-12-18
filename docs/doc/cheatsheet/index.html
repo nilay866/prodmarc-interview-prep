@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>DNS Cheat-Sheet — ProDMARC Prep</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #334155;
+      --quote-bg: #172554;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --border: #cbd5e1;
+      --quote-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top) 12px 10px 12px;
+      backdrop-filter: blur(10px);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      color: var(--accent);
+    }
+    .theme-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-pill.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 64px 16px;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 {
+      font-size: 1.22rem;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+    pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 12px 0;
+    }
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      word-break: normal;
+      white-space: pre;
+    }
+    blockquote {
+      margin: 10px 0 16px;
+      padding: 12px 14px;
+      background: var(--quote-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      font-size: 15.5px;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--surface); font-weight: 700; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    .card span { color: var(--muted); font-size: 14px; }
+    details {
+      margin: 14px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 12px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▶";
+      font-size: 11px;
+      margin-right: 10px;
+      transition: transform 0.15s ease;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+    details[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--accent-soft);
+    }
+    .details-body {
+      padding: 12px 14px;
+    }
+    .details-body > :first-child { margin-top: 0; }
+    .details-body > :last-child { margin-bottom: 0; }
+    .lesson-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .lesson-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .lesson-nav-btn.primary {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .lesson-nav-btn.disabled {
+      color: var(--muted);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .vp-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0 22px;
+    }
+    .vp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .vp-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .vp-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    .vp-stage-box {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .vp-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vp-captions {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .vp-scene-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .vp-analogy {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 3px;
+    }
+    [data-theme="light"] .vp-analogy {
+      color: #b45309;
+    }
+    .vp-caption-text {
+      font-size: 14.5px;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .vp-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-scrubber {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+    }
+    .vp-scene-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vp-dot {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vp-dot.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .vp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vp-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cv-picker {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 12px;
+      scrollbar-width: none;
+    }
+    .cv-picker::-webkit-scrollbar { display: none; }
+    .cv-chip {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-chip.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-player {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .cv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cv-num {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .cv-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      flex: 1 1 auto;
+    }
+    .cv-dur {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .cv-tagline {
+      margin: 6px 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .cv-canvas-box {
+      width: 100%;
+      aspect-ratio: 800 / 430;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cv-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cv-subbox {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cv-scene-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .cv-sub {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .cv-scenes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .cv-scene-pill {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cv-scene-pill.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cv-btn {
+      flex: 1 1 auto;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+  <script src="../../lesson-videos.js" defer></script>
+  <script src="../../component-videos.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">ProDMARC Prep Reader</div>
+      <button class="theme-btn" id="themeBtn" type="button">Light / Dark</button>
+    </div>
+    <nav><a href="../../index.html" class="nav-pill ">Home</a>
+<a href="../../watch/index.html" class="nav-pill ">12 Videos (Voice)</a>
+<a href="../../lessons/index.html" class="nav-pill ">Lessons</a>
+<a href="../../videos/index.html" class="nav-pill ">Diagrams</a>
+<a href="../../doc/qa/index.html" class="nav-pill">20 Q&amp;A</a>
+<a href="../../doc/labs/index.html" class="nav-pill">3 Labs</a>
+<a href="../../doc/cheatsheet/index.html" class="nav-pill active">DNS Cheat-Sheet</a>
+<a href="../../doc/script/index.html" class="nav-pill">Audit Script</a>
+<a href="../../doc/mock/index.html" class="nav-pill">Mock + Rubric</a></nav>
+  </header>
+  <main><h1>DNS &amp; Email Security CLI Cheat-Sheet (F2F Interview Quick Reference)</h1>
+<h2>1. Core <code>dig</code> One-Liners</h2>
+<pre data-lang="bash"><code># SPF
+dig +short TXT example.com | grep -i spf1
+
+# DMARC
+dig +short TXT _dmarc.example.com
+
+# DKIM (replace selector1)
+dig +short TXT selector1._domainkey.example.com
+dig +short CNAME selector1._domainkey.example.com
+
+# BIMI
+dig +short TXT default._bimi.example.com
+
+# MTA-STS &amp; TLS-RPT
+dig +short TXT _mta-sts.example.com
+dig +short TXT _smtp._tls.example.com
+curl -s https://mta-sts.example.com/.well-known/mta-sts.txt
+
+# MX + A + PTR (FCrDNS check)
+dig +short MX example.com
+dig +short A mail.example.com
+dig +short -x 203.0.113.10
+
+# Dangling CNAME / NXDOMAIN check
+dig sub.example.com CNAME +noall +answer +comments</code></pre>
+<h2>2. <code>openssl</code> SMTP &amp; HTTPS TLS Checks</h2>
+<pre data-lang="bash"><code># SMTP STARTTLS cert chain, SANs &amp; expiry
+openssl s_client -starttls smtp -connect mail.example.com:25 -servername mail.example.com &lt;/dev/null 2&gt;/dev/null \
+  | openssl x509 -noout -issuer -subject -ext subjectAltName -dates
+
+# MTA-STS HTTPS endpoint cert check
+openssl s_client -connect mta-sts.example.com:443 -servername mta-sts.example.com &lt;/dev/null 2&gt;/dev/null \
+  | openssl x509 -noout -issuer -subject -ext subjectAltName -dates</code></pre>
+<h2>3. Blacklist (RBL) Quick Check via <code>dig</code></h2>
+<p>Reverse the IP octets (<code>1.2.3.4</code> -&gt; <code>4.3.2.1</code>):</p>
+<pre data-lang="bash"><code>dig +short 4.3.2.1.zen.spamhaus.org
+dig +short 4.3.2.1.b.barracudacentral.org
+# 127.0.0.x return = listed; empty = clean</code></pre>
+<h2>4. Common DNS Panel Gotchas</h2>
+<div class="table-wrap"><table><thead><tr><th>Panel / Provider</th><th>Classic Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>GoDaddy / cPanel</td><td>Entering <code>_dmarc.example.com</code> auto-appends <code>.example.com</code></td><td>Enter only <code>_dmarc</code> or <code>selector1._domainkey</code></td></tr><tr><td>Cloudflare</td><td>Orange-cloud (Proxy) enabled on DKIM CNAME or <code>mta-sts</code></td><td>Set DKIM CNAMEs to <strong>DNS-only</strong> (grey cloud)</td></tr><tr><td>Route 53 / BIND</td><td>Two separate <code>v=spf1</code> TXT records</td><td>Merge into one <code>v=spf1 ... ~all</code> record</td></tr><tr><td>2048-bit DKIM</td><td>Single &gt;255 char TXT string rejected or truncated</td><td>Split into quoted chunks <code>&quot;v=DKIM1; k=rsa; p=...&quot; &quot;...&quot;</code></td></tr></tbody></table></div></main>
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('prep-theme');
+      if (saved) root.setAttribute('data-theme', saved);
+      document.getElementById('themeBtn').addEventListener('click', function() {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('prep-theme', next);
+      });
+    })();
+  </script>
+</body>
+</html>

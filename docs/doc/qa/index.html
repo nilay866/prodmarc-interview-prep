@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>20 Q&amp;A — ProDMARC Prep</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #334155;
+      --quote-bg: #172554;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --border: #cbd5e1;
+      --quote-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top) 12px 10px 12px;
+      backdrop-filter: blur(10px);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      color: var(--accent);
+    }
+    .theme-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-pill.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 64px 16px;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 {
+      font-size: 1.22rem;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+    pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 12px 0;
+    }
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      word-break: normal;
+      white-space: pre;
+    }
+    blockquote {
+      margin: 10px 0 16px;
+      padding: 12px 14px;
+      background: var(--quote-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      font-size: 15.5px;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--surface); font-weight: 700; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    .card span { color: var(--muted); font-size: 14px; }
+    details {
+      margin: 14px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 12px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▶";
+      font-size: 11px;
+      margin-right: 10px;
+      transition: transform 0.15s ease;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+    details[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--accent-soft);
+    }
+    .details-body {
+      padding: 12px 14px;
+    }
+    .details-body > :first-child { margin-top: 0; }
+    .details-body > :last-child { margin-bottom: 0; }
+    .lesson-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .lesson-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .lesson-nav-btn.primary {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .lesson-nav-btn.disabled {
+      color: var(--muted);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .vp-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0 22px;
+    }
+    .vp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .vp-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .vp-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    .vp-stage-box {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .vp-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vp-captions {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .vp-scene-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .vp-analogy {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 3px;
+    }
+    [data-theme="light"] .vp-analogy {
+      color: #b45309;
+    }
+    .vp-caption-text {
+      font-size: 14.5px;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .vp-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-scrubber {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+    }
+    .vp-scene-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vp-dot {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vp-dot.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .vp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vp-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cv-picker {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 12px;
+      scrollbar-width: none;
+    }
+    .cv-picker::-webkit-scrollbar { display: none; }
+    .cv-chip {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-chip.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-player {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .cv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cv-num {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .cv-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      flex: 1 1 auto;
+    }
+    .cv-dur {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .cv-tagline {
+      margin: 6px 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .cv-canvas-box {
+      width: 100%;
+      aspect-ratio: 800 / 430;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cv-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cv-subbox {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cv-scene-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .cv-sub {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .cv-scenes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .cv-scene-pill {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cv-scene-pill.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cv-btn {
+      flex: 1 1 auto;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+  <script src="../../lesson-videos.js" defer></script>
+  <script src="../../component-videos.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">ProDMARC Prep Reader</div>
+      <button class="theme-btn" id="themeBtn" type="button">Light / Dark</button>
+    </div>
+    <nav><a href="../../index.html" class="nav-pill ">Home</a>
+<a href="../../watch/index.html" class="nav-pill ">12 Videos (Voice)</a>
+<a href="../../lessons/index.html" class="nav-pill ">Lessons</a>
+<a href="../../videos/index.html" class="nav-pill ">Diagrams</a>
+<a href="../../doc/qa/index.html" class="nav-pill active">20 Q&amp;A</a>
+<a href="../../doc/labs/index.html" class="nav-pill">3 Labs</a>
+<a href="../../doc/cheatsheet/index.html" class="nav-pill">DNS Cheat-Sheet</a>
+<a href="../../doc/script/index.html" class="nav-pill">Audit Script</a>
+<a href="../../doc/mock/index.html" class="nav-pill">Mock + Rubric</a></nav>
+  </header>
+  <main><h1>ProDMARC Cyber Security Consultant — 20-Question Rapid-Fire Q&amp;A Bank</h1>
+<p><strong>Target Role:</strong> Cyber Security Consultant – ProDMARC Support (Progist Solutions LLP, Thane) <strong>Format:</strong> 30-second spoken answers (~65–85 words each). Crisp, empirical, grounded in Nilay&#x27;s real Postfix/OpenDKIM, non-SNAT FortiGate VIP, SEPM/Wazuh runbook, and enterprise support experience.</p>
+<hr>
+<h2>1. Email Authentication Protocols (SPF, DKIM, DMARC, BIMI, MTA-STS, TLS-RPT)</h2>
+<h3>Q1. Walk me through how SPF, DKIM, and DMARC work together.</h3>
+<blockquote><strong>30s Answer:</strong> &quot;SPF validates whether the sending server&#x27;s IP is authorized in the domain&#x27;s DNS TXT record against the <code>Return-Path</code> (RFC 5321.MailFrom). DKIM uses asymmetric cryptography—the sender signs headers and body with a private key, and the receiver verifies it via the selector&#x27;s public key in DNS. DMARC ties both to the visible <code>From</code> header (RFC 5322.From) through alignment—requiring either SPF or DKIM to pass <em>and</em> align—and tells the receiver what to do on failure (<code>none</code>, <code>quarantine</code>, <code>reject</code>) while sending <code>rua</code>/<code>ruf</code> reports.&quot;</blockquote>
+<h3>Q2. What is the SPF 10-DNS-lookup limit, and what happens if a domain exceeds it?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;Per RFC 7208, evaluating an SPF record allows at most 10 mechanisms that trigger DNS lookups—<code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code>, and <code>redirect</code>—including nested lookups inside <code>include</code>s. Mechanisms like <code>ip4</code>, <code>ip6</code>, and <code>all</code> cost zero lookups. Exceeding 10 causes an <code>SPF PermError</code>, which receivers treat as an SPF failure and DMARC treats as non-passing. We fix it by removing unused vendors, replacing <code>a</code>/<code>mx</code> with explicit <code>ip4</code> CIDRs, using subdomains for third-party senders, or dynamic SPF flattening.&quot;</blockquote>
+<h3>Q3. Why is <code>~all</code> (SoftFail) often preferred over <code>-all</code> (Fail) once DMARC is enforced?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;With <code>-all</code>, some legacy gateways reject on SPF failure alone before even checking DKIM or DMARC. If a legitimate email is forwarded, forwarding breaks SPF because the forwarder&#x27;s IP isn&#x27;t in the original sender&#x27;s SPF record—even though DKIM still passes. Using <code>~all</code> lets DMARC make the final policy decision based on DKIM alignment, preventing false-positive drops on forwarded mail while DMARC <code>p=reject</code> still blocks unaligned spoofing.&quot;</blockquote>
+<h3>Q4. Explain DKIM signing, selectors, and canonicalization.</h3>
+<blockquote><strong>30s Answer:</strong> &quot;In my production Dockerized Postfix + OpenDKIM setup, we signed outbound alerts using RSA-256 (<code>rsa-sha256</code>). A selector (like <code>s1._domainkey.domain.com</code>) lets a domain host multiple active public keys for different senders or zero-downtime key rotation. Canonicalization (<code>relaxed/relaxed</code> vs <code>simple/simple</code>) defines how whitespace and header folding are normalized before hashing—<code>relaxed/relaxed</code> tolerates minor transit whitespace changes so intermediate MTAs don&#x27;t break the <code>bh=</code> body hash.&quot;</blockquote>
+<h3>Q5. What is DMARC alignment (Relaxed vs Strict) for both SPF and DKIM?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;Alignment compares the visible <code>From:</code> domain against the <code>Return-Path</code> domain (for SPF) and the <code>d=</code> domain in <code>DKIM-Signature</code> (for DKIM). In relaxed mode (<code>aspf=r; adkim=r</code>, the default), organizational domains must match—so <code>mail.company.com</code> aligns with <code>company.com</code>. In strict mode (<code>aspf=s; adkim=s</code>), they must match exactly. We typically keep relaxed alignment during onboarding so subdomains for marketing or ticketing don&#x27;t break DMARC.&quot;</blockquote>
+<h3>Q6. How do you safely move a customer from <code>p=none</code> to <code>p=reject</code>?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;I treat it like a production migration runbook—similar to when I migrated 200+ endpoints on SEPM 14.3. First, deploy <code>p=none</code> with <code>rua=</code> enabled to ProDMARC and inventory every legitimate sender in the aggregate reports. Second, fix SPF/DKIM alignment for each authorized vendor and decommission shadow IT senders. Third, move to <code>p=quarantine</code> starting with a low <code>pct=</code> (e.g., <code>pct=10</code> → <code>50</code> → <code>100</code>) while monitoring bounces. Finally, cut over to <code>p=reject; pct=100</code>.&quot;</blockquote>
+<h3>Q7. What is the difference between <code>rua</code> and <code>ruf</code> DMARC reports, and why do many providers restrict <code>ruf</code>?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;<code>rua</code> (Aggregate) reports are daily XML summaries of IP volumes, SPF/DKIM pass/fail counts, and alignment—they contain no email content and are the backbone of ProDMARC dashboards. <code>ruf</code> (Forensic) reports are real-time failure samples containing message headers and sometimes body snippets. Major mailbox providers like Gmail and Microsoft rarely send <code>ruf</code> due to PII and privacy regulations (GDPR), so we rely on <code>rua</code> for trend analysis and <code>ruf</code> only where supported.&quot;</blockquote>
+<h3>Q8. What is BIMI, and what are its exact prerequisites?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;BIMI (Brand Indicators for Message Identification) displays a verified brand logo next to the email in supported inboxes. It requires: first, DMARC enforcement at <code>p=quarantine</code> (<code>pct=100</code>) or <code>p=reject</code>—<code>p=none</code> is ineligible; second, an SVG Tiny PS-compliant logo hosted over HTTPS; third, a <code>default._bimi.&lt;domain&gt;</code> TXT record (<code>v=BIMI1; l=...; a=...</code>); and fourth, for providers like Gmail and Apple Mail, a Verified Mark Certificate (VMC) or Common Mark Certificate (CMC) issued by an approved authority.&quot;</blockquote>
+<h3>Q9. How do MTA-STS and TLS-RPT complement DMARC?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;DMARC authenticates the sender, whereas MTA-STS enforces encryption in transit against SMTP downgrade and MITM attacks. The domain publishes <code>_mta-sts.&lt;domain&gt;</code> in DNS and a policy file at <code>https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt</code> (<code>testing</code> or <code>enforce</code>) listing valid MX hostnames. TLS-RPT (<code>_smtp._tls.&lt;domain&gt;</code>) instructs sending MTAs to send daily JSON reports of TLS negotiation successes and failures—giving visibility before flipping MTA-STS to <code>enforce</code>.&quot;</blockquote>
+<hr>
+<h2>2. Email Architecture, Headers, SMTP &amp; Deliverability Triage</h2>
+<h3>Q10. When triaging a raw email header, what is the exact order of checks you run?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;First, I read <code>Received:</code> headers bottom-to-top to trace the true originating IP and check for unexpected hops or relay delays. Second, I inspect <code>Authentication-Results</code> for SPF, DKIM, and DMARC verdicts and check if <code>ARC</code> headers exist for forwarded mail. Third, I compare <code>From:</code>, <code>Return-Path</code>, <code>Reply-To</code>, and <code>Message-ID</code> domains for spoofing or BEC indicators. Finally, I verify the live DNS records with <code>dig</code> to confirm whether the failure is DNS-side or server-side.&quot;</blockquote>
+<h3>Q11. Tell me about a real SMTP/relay issue you solved and how it applies to ProDMARC support.</h3>
+<blockquote><strong>30s Answer:</strong> &quot;At Integrated Infosec, I consolidated 4 distributed Wazuh SIEMs and LibreNMS into a Dockerized Postfix + OpenDKIM (RSA-256) relay feeding Frappe Helpdesk. A key design detail was placing the relay behind <strong>non-SNAT FortiGate VIPs</strong> so the real source IPs were preserved for access control and audit logs rather than masked by the firewall&#x27;s interface IP. That taught me directly how NAT/VIP misconfigurations skew SPF checks and <code>Received</code> headers.&quot;</blockquote>
+<h3>Q12. A customer&#x27;s legitimate email bounced with <code>550 5.7.1</code> or <code>421 4.7.0</code>. How do you triage 4xx vs 5xx?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;4xx codes (like <code>421 4.7.0</code>) are temporary deferrals—often rate-limiting, greylisting, or transient DNS/TLS issues; the MTA retries. 5xx codes (like <code>550 5.7.1</code>) are permanent rejections—policy blocks, DMARC <code>p=reject</code>, missing PTR/FCrDNS, or RBL blacklisting. I read the exact enhanced status code and diagnostic text in the DSN, check the sending IP against Spamhaus/Barracuda, verify PTR/forward-confirmed rDNS, and test <code>HELO/EHLO</code> and TLS handshake.&quot;</blockquote>
+<h3>Q13. How does email forwarding break SPF, and how does ARC help?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;When Mailbox A forwards a message to Mailbox B without rewriting <code>Return-Path</code> (SRS), Mailbox B sees Mailbox A&#x27;s IP instead of the original sender&#x27;s IP, so SPF fails. If Mailbox A preserves the body and headers, DKIM still passes and saves DMARC. If Mailbox A modifies the subject or footer (like a mailing list), DKIM breaks too. <strong>ARC (Authenticated Received Chain)</strong> lets the forwarder cryptographically sign the original <code>Authentication-Results</code> so Mailbox B can trust the prior pass.&quot;</blockquote>
+<hr>
+<h2>3. DNS Management, Threats (BEC/Spoofing), Dangling DNS &amp; ASM</h2>
+<h3>Q14. What common DNS panel mistakes do customers make when configuring SPF/DKIM/DMARC?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;Four classic mistakes: first, publishing two separate <code>v=spf1</code> TXT records instead of merging them—which causes an immediate <code>SPF PermError</code>. Second, entering <code>_dmarc.example.com</code> in a panel that auto-appends <code>.example.com</code>, creating <code>_dmarc.example.com.example.com</code>. Third, enabling Cloudflare&#x27;s orange-cloud proxy on CNAMEs used for DKIM delegation or <code>mta-sts</code> when DNS-only is required. Fourth, pasting a 2048-bit DKIM key without splitting &gt;255-character strings properly.&quot;</blockquote>
+<h3>Q15. How do you distinguish BEC / Display-Name Spoofing from direct domain spoofing?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;Direct domain spoofing fakes the actual <code>From:</code> domain (<code>ceo@company.com</code>), which DMARC <code>p=reject</code> stops. BEC often uses <strong>display-name spoofing</strong> (<code>&quot;CEO Name&quot; &lt;attacker@gmail.com&gt;</code>) or <strong>cousin/lookalike domains</strong> (<code>companny.com</code> or homoglyphs) where the attacker&#x27;s own domain passes SPF, DKIM, and DMARC! Here, DMARC won&#x27;t block it—you must flag <code>Reply-To</code> mismatches, newly registered lookalike domains, and enforce gateway anti-impersonation rules plus user warnings.&quot;</blockquote>
+<h3>Q16. What is Dangling DNS, and why is it part of Attack Surface Monitoring (ASM)?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;Dangling DNS happens when a domain has an active DNS record—usually a <code>CNAME</code> like <code>events.company.com</code> pointing to a third-party SaaS or cloud resource (<code>app.herokuapp.com</code> or an S3 bucket)—after the underlying resource was deleted. If <code>dig</code> returns <code>NXDOMAIN</code> on the target, an attacker can claim that exact cloud endpoint and serve phishing pages or even pass domain validation on the customer&#x27;s trusted subdomain. ASM continuously scans for these orphaned records.&quot;</blockquote>
+<h3>Q17. A customer&#x27;s internal Root CA or custom TLS certificate is causing SMTP/MTA-STS failures. How do you check it?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;Public MTAs only trust publicly trusted CAs—not internal Root CAs. Using <code>openssl s_client -starttls smtp -connect mail.domain.com:25 -showcerts</code> for SMTP, or <code>openssl s_client -connect mta-sts.domain.com:443 -servername mta-sts.domain.com</code> for MTA-STS, I inspect the full chain, SANs, and expiry. Having deployed internal Root CAs and debugged Squid SSL-Bump/Caddy TLS at Integrated Infosec, I immediately spot missing intermediates, hostname mismatches, or self-signed certs.&quot;</blockquote>
+<hr>
+<h2>4. Customer Support, Executive Communication &amp; Engineering Escalations</h2>
+<h3>Q18. How do you explain DMARC <code>p=reject</code> to a non-technical CFO or Marketing Director?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;I avoid RFC jargon and use a passport analogy: &#x27;Think of DMARC as passport control for your company&#x27;s brand. Right now (<code>p=none</code>), we&#x27;re only logging who enters using your name. Moving to <code>p=reject</code> tells Gmail and Outlook to turn away anyone without a verified cryptographic passport—blocking fraudsters from impersonating your finance team or invoicing your clients, without affecting legitimate mail once our vendor checklist is complete.&#x27;&quot;</blockquote>
+<h3>Q19. An enterprise client escalates angrily: &quot;We turned on DMARC and our invoices are bouncing!&quot; What do you do?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;First, acknowledge the business impact and ask for one sample bounce/header immediately. Second, check ProDMARC <code>rua</code> data and run <code>dig</code> to see if it&#x27;s an unaligned billing vendor, an SPF &gt;10 lookup <code>PermError</code>, or a broken DKIM key. Third, if revenue-critical mail is actively dropping, recommend an immediate temporary rollback from <code>p=reject</code>/<code>quarantine</code> to <code>p=none</code> (or lowering <code>pct</code>) to restore delivery, then fix alignment and re-enforce.&quot;</blockquote>
+<h3>Q20. What do you include when escalating a bug or platform issue to ProDMARC Engineering/Product?</h3>
+<blockquote><strong>30s Answer:</strong> &quot;At Kanishka Software and Integrated Infosec, I learned engineers hate vague tickets. My escalation packet always includes: tenant/domain name, exact UTC timestamp, raw <code>.eml</code> or full headers, <code>dig</code> + <code>openssl</code> outputs proving live DNS/TLS state, the ProDMARC UI/API screenshot or <code>rua</code> XML snippet, steps to reproduce, and what I already ruled out (e.g., confirmed DNS propagation and no SPF PermError).&quot;</blockquote></main>
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('prep-theme');
+      if (saved) root.setAttribute('data-theme', saved);
+      document.getElementById('themeBtn').addEventListener('click', function() {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('prep-theme', next);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>3 Labs — ProDMARC Prep</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #334155;
+      --quote-bg: #172554;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --border: #cbd5e1;
+      --quote-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top) 12px 10px 12px;
+      backdrop-filter: blur(10px);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      color: var(--accent);
+    }
+    .theme-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-pill.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 64px 16px;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 {
+      font-size: 1.22rem;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+    pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 12px 0;
+    }
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      word-break: normal;
+      white-space: pre;
+    }
+    blockquote {
+      margin: 10px 0 16px;
+      padding: 12px 14px;
+      background: var(--quote-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      font-size: 15.5px;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--surface); font-weight: 700; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    .card span { color: var(--muted); font-size: 14px; }
+    details {
+      margin: 14px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 12px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▶";
+      font-size: 11px;
+      margin-right: 10px;
+      transition: transform 0.15s ease;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+    details[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--accent-soft);
+    }
+    .details-body {
+      padding: 12px 14px;
+    }
+    .details-body > :first-child { margin-top: 0; }
+    .details-body > :last-child { margin-bottom: 0; }
+    .lesson-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .lesson-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .lesson-nav-btn.primary {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .lesson-nav-btn.disabled {
+      color: var(--muted);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .vp-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0 22px;
+    }
+    .vp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .vp-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .vp-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    .vp-stage-box {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .vp-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vp-captions {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .vp-scene-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .vp-analogy {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 3px;
+    }
+    [data-theme="light"] .vp-analogy {
+      color: #b45309;
+    }
+    .vp-caption-text {
+      font-size: 14.5px;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .vp-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-scrubber {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+    }
+    .vp-scene-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vp-dot {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vp-dot.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .vp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vp-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cv-picker {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 12px;
+      scrollbar-width: none;
+    }
+    .cv-picker::-webkit-scrollbar { display: none; }
+    .cv-chip {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-chip.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-player {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .cv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cv-num {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .cv-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      flex: 1 1 auto;
+    }
+    .cv-dur {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .cv-tagline {
+      margin: 6px 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .cv-canvas-box {
+      width: 100%;
+      aspect-ratio: 800 / 430;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cv-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cv-subbox {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cv-scene-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .cv-sub {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .cv-scenes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .cv-scene-pill {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cv-scene-pill.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cv-btn {
+      flex: 1 1 auto;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+  <script src="../../lesson-videos.js" defer></script>
+  <script src="../../component-videos.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">ProDMARC Prep Reader</div>
+      <button class="theme-btn" id="themeBtn" type="button">Light / Dark</button>
+    </div>
+    <nav><a href="../../index.html" class="nav-pill ">Home</a>
+<a href="../../watch/index.html" class="nav-pill ">12 Videos (Voice)</a>
+<a href="../../lessons/index.html" class="nav-pill ">Lessons</a>
+<a href="../../videos/index.html" class="nav-pill ">Diagrams</a>
+<a href="../../doc/qa/index.html" class="nav-pill">20 Q&amp;A</a>
+<a href="../../doc/labs/index.html" class="nav-pill active">3 Labs</a>
+<a href="../../doc/cheatsheet/index.html" class="nav-pill">DNS Cheat-Sheet</a>
+<a href="../../doc/script/index.html" class="nav-pill">Audit Script</a>
+<a href="../../doc/mock/index.html" class="nav-pill">Mock + Rubric</a></nav>
+  </header>
+  <main><h1>ProDMARC Support — 3 Email Header &amp; DNS Troubleshooting Labs</h1>
+<p>Use these three labs to practice live F2F whiteboard/screen-share triage. Each lab includes realistic raw headers, the exact <code>dig</code> / <code>openssl</code> checks to run, root-cause diagnosis, and the 3-bullet customer communication summary.</p>
+<hr>
+<h2>Lab 1: Legitimate Billing/Alert Relay Failing DMARC (<code>SPF PermError</code> + <code>DKIM body hash mismatch</code>)</h2>
+<h3>Scenario</h3>
+<p>An enterprise customer (<code>acme-fin.in</code>) moved to <code>p=quarantine; pct=100</code> yesterday. Today, automated invoice and alert emails sent through their new cloud billing/ticketing relay are landing in Spam or bouncing.</p>
+<h3>Raw Email Headers (Snippet)</h3>
+<pre data-lang="text"><code>Authentication-Results: mx.google.com;
+       dkim=neutral (body hash did not verify) header.i=@acme-fin.in header.s=dkim2026 header.b=k9Lm2QpA;
+       spf=permerror (google.com: domain of bounces@billing.acme-fin.in uses mechanism not recognized or too many DNS lookups) smtp.mailfrom=bounces@billing.acme-fin.in;
+       dmarc=fail (p=QUARANTINE sp=QUARANTINE dis=QUARANTINE) header.from=acme-fin.in
+Received: from gw-out02.sec-gateway.local (gw-out02.sec-gateway.in [203.0.113.45])
+        by mx.google.com with ESMTPS id x14-20020a170902...
+        for &lt;ap-team@clientcorp.com&gt;; Tue, 22 Dec 2026 09:14:22 +0530
+Received: from relay-01.acme-fin.in (10.20.4.18)
+        by gw-out02.sec-gateway.in (Postfix) with ESMTPS id 8F3A120041;
+        Tue, 22 Dec 2026 09:14:19 +0530
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=acme-fin.in; s=dkim2026;
+        t=1797911059; bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=;
+        h=From:To:Subject:Date; b=k9Lm2QpA...
+From: &quot;Acme Billing&quot; &lt;billing@acme-fin.in&gt;
+Return-Path: &lt;bounces@billing.acme-fin.in&gt;
+Subject: Invoice #INV-88412 Due</code></pre>
+<h3>Triage Commands (<code>dig</code> &amp; <code>openssl</code>)</h3>
+<pre data-lang="bash"><code># 1. Check DMARC record
+dig +short TXT _dmarc.acme-fin.in
+
+# 2. Check SPF on the Return-Path subdomain (and trace nested includes!)
+dig +short TXT billing.acme-fin.in
+# Suppose it returns:
+# &quot;v=spf1 include:_spf.google.com include:spf.protection.outlook.com include:servers.mcsv.net include:sendgrid.net include:amazonses.com include:mailgun.org mx ~all&quot;
+# -&gt; google(3-4) + outlook(2) + mcsv(1+) + sendgrid(1) + amazonses(1) + mailgun(1) + mx(1) = &gt;10 lookups!
+
+# 3. Verify DKIM selector public key
+dig +short TXT dkim2026._domainkey.acme-fin.in
+
+# 4. Check if outbound gateway gw-out02 has valid PTR/FCrDNS &amp; TLS
+dig +short -x 203.0.113.45
+openssl s_client -starttls smtp -connect gw-out02.sec-gateway.in:25 -servername gw-out02.sec-gateway.in &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -subject -dates</code></pre>
+<h3>Root Cause Analysis</h3>
+<ol><li><strong>SPF <code>PermError</code>:</strong> <code>billing.acme-fin.in</code> has 6 <code>include:</code> mechanisms plus <code>mx</code>, totaling <strong>&gt;10 DNS lookups</strong> (RFC 7208 limit). Even though <code>billing.acme-fin.in</code> aligns with <code>acme-fin.in</code> in relaxed mode (<code>aspf=r</code>), <code>PermError</code> counts as SPF fail.</li><li><strong>DKIM <code>body hash did not verify</code>:</strong> The relay (<code>relay-01</code>) signed with <code>c=relaxed/simple</code>, and the downstream security gateway (<code>gw-out02.sec-gateway.in</code>) appended a legal disclaimer/footer or re-encoded MIME boundaries in transit—invalidating <code>bh=</code>.</li><li><strong>DMARC Fail:</strong> Neither SPF nor DKIM passed, so DMARC enforced <code>p=quarantine</code>.</li></ol>
+<h3>Remediation &amp; Customer Summary</h3>
+<ul><li><strong>Immediate Mitigation (Restore Delivery):</strong> Drop <code>pct=100</code> to <code>p=none</code> temporarily if business-critical invoices are blocked, OR fix the two root causes immediately.</li><li><strong>Fix 1 (SPF):</strong> Remove unused <code>include:</code>s from <code>billing.acme-fin.in</code> (e.g., Mailchimp/Mailgun aren&#x27;t used for billing) or isolate billing to its own minimal SPF (<code>ip4:203.0.113.45</code> = 0 lookups).</li><li><strong>Fix 2 (DKIM):</strong> Move DKIM signing (<code>OpenDKIM</code> RSA-256) to the <em>final</em> outbound hop (<code>gw-out02</code>) <strong>after</strong> any disclaimer/footer modification, and switch canonicalization to <code>c=relaxed/relaxed</code>.</li><li><strong>Bonus VIP/NAT Check (Nilay tie-in):</strong> Confirm <code>gw-out02</code> isn&#x27;t behind a misconfigured SNAT rule that changes its egress IP away from <code>203.0.113.45</code>.</li></ul>
+<hr>
+<h2>Lab 2: BEC / Display-Name Impersonation + Forwarded Mail (<code>ARC</code> vs Spoof)</h2>
+<h3>Scenario</h3>
+<p>A customer&#x27;s CFO reports two suspicious emails:</p>
+<ul><li><strong>Email A</strong> looks like it&#x27;s from the CEO (<code>&quot;Rajesh Mehta&quot; &lt;ceo@acme-fin.in&gt;</code>) asking for an urgent wire transfer, even though <code>acme-fin.in</code> has <code>p=none</code>.</li><li><strong>Email B</strong> is a legitimate vendor email that was auto-forwarded from a partner&#x27;s mailbox (<code>partner.co.in</code>) and shows <code>spf=fail</code>, <code>dkim=pass</code>, <code>dmarc=pass</code>.</li></ul>
+<h3>Raw Email Headers — Email A (Direct Spoof + <code>Reply-To</code> Mismatch)</h3>
+<pre data-lang="text"><code>Authentication-Results: outlook.com;
+       spf=fail (sender IP is 185.220.101.44) smtp.mailfrom=ceo@acme-fin.in;
+       dkim=none (message not signed);
+       dmarc=fail action=none header.from=acme-fin.in
+Received: from mail-ru-44.unknownhost.ru ([185.220.101.44])
+        by outlook.com with ESMTP; Tue, 22 Dec 2026 08:40:11 +0530
+From: &quot;Rajesh Mehta&quot; &lt;ceo@acme-fin.in&gt;
+Reply-To: &quot;Rajesh Mehta&quot; &lt;rajesh.mehta.exec@gmail.com&gt;
+Return-Path: &lt;ceo@acme-fin.in&gt;
+Message-ID: &lt;9928174@unknownhost.ru&gt;</code></pre>
+<h3>Raw Email Headers — Email B (Legitimate Forwarded Mail with ARC)</h3>
+<pre data-lang="text"><code>Authentication-Results: mx.google.com;
+       arc=pass (i=1 spf=pass spfdomain=vendor.com dkim=pass dkdomain=vendor.com dmarc=pass fromdomain=vendor.com);
+       dkim=pass header.i=@vendor.com header.s=v1;
+       spf=softfail (google.com: domain of billing@vendor.com does not designate 198.51.100.77 as permitted sender) smtp.mailfrom=billing@vendor.com;
+       dmarc=pass (p=REJECT sp=REJECT) header.from=vendor.com
+ARC-Authentication-Results: i=1; mx.partner.co.in; dkim=pass header.i=@vendor.com; spf=pass smtp.mailfrom=billing@vendor.com; dmarc=pass
+Received: from mx.partner.co.in ([198.51.100.77]) by mx.google.com ...</code></pre>
+<h3>Triage Commands (<code>dig</code>)</h3>
+<pre data-lang="bash"><code># Check customer&#x27;s current DMARC policy
+dig +short TXT _dmarc.acme-fin.in
+# Returns: &quot;v=DMARC1; p=none; rua=mailto:dmarc@prodmarc.in&quot;
+
+# Check if attacker IP 185.220.101.44 has PTR or is on Spamhaus
+dig +short -x 185.220.101.44
+dig +short 44.101.220.185.zen.spamhaus.org</code></pre>
+<h3>Root Cause Analysis</h3>
+<ol><li><strong>Email A (Direct Spoofing + BEC):</strong> <code>185.220.101.44</code> is unauthorized (<code>spf=fail</code>, <code>dkim=none</code>). DMARC <strong>did</strong> detect <code>dmarc=fail</code>, but because the customer is still on <strong><code>p=none</code></strong>, <code>action=none</code> delivered it straight to the CFO&#x27;s inbox! Notice also the <code>Reply-To: @gmail.com</code> BEC lure.</li><li><strong>Email B (Forwarding + ARC):</strong> <code>mx.partner.co.in</code> (<code>198.51.100.77</code>) forwarded the message without SRS, breaking SPF (<code>softfail</code>). However, <code>dkim=pass</code> stayed intact and aligned with <code>vendor.com</code>, AND <code>ARC</code> (<code>arc=pass</code>) preserved the original pass verdict—so <code>dmarc=pass</code> succeeded even under <code>p=REJECT</code>.</li></ol>
+<h3>Remediation &amp; Customer Summary</h3>
+<ul><li><strong>Immediate Action on Email A:</strong> Block <code>185.220.101.44</code> / <code>unknownhost.ru</code> at the email gateway, alert SOC/end-users about the <code>Reply-To</code> Gmail BEC attempt, and accelerate the ProDMARC enforcement roadmap from <code>p=none</code> → <code>p=quarantine</code> → <code>p=reject</code> (once <code>rua</code> confirms 100% legitimate alignment).</li><li><strong>Also warn the CFO:</strong> DMARC <code>p=reject</code> stops direct <code>acme-fin.in</code> spoofing, <strong>not</strong> display-name spoofing (<code>&quot;Rajesh Mehta&quot; &lt;attacker@gmail.com&gt;</code>) or lookalike domains (<code>acme-f1n.in</code>)—those require gateway anti-impersonation policies and ASM lookalike monitoring.</li></ul>
+<hr>
+<h2>Lab 3: MTA-STS Failure, Missing TLS-RPT &amp; Dangling DNS (<code>NXDOMAIN</code> CNAME)</h2>
+<h3>Scenario</h3>
+<p>A banking client (<code>finbank.co.in</code>) failed a quarterly security/ASM audit with two findings:</p>
+<ol><li>&quot;MTA-STS is configured in DNS, but enforcing TLS fails for external senders, and no TLS failure reports are arriving.&quot;</li><li>&quot;High-risk Dangling DNS record detected on <code>promo.finbank.co.in</code>.&quot;</li></ol>
+<h3>Triage Commands (<code>dig</code>, <code>curl</code>, <code>openssl</code>)</h3>
+<pre data-lang="bash"><code># 1. Check MTA-STS DNS record
+dig +short TXT _mta-sts.finbank.co.in
+# Expected: &quot;v=STSv1; id=2026122201;&quot;
+
+# 2. Check TLS-RPT DNS record
+dig +short TXT _smtp._tls.finbank.co.in
+# Returns: (empty! Missing!)
+
+# 3. Fetch MTA-STS policy file &amp; inspect TLS certificate on mta-sts.finbank.co.in:443
+curl -i --max-time 5 https://mta-sts.finbank.co.in/.well-known/mta-sts.txt
+openssl s_client -connect mta-sts.finbank.co.in:443 -servername mta-sts.finbank.co.in &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -subject -ext subjectAltName -dates
+
+# 4. Check MX servers for STARTTLS + valid public cert
+dig +short MX finbank.co.in
+openssl s_client -starttls smtp -connect mail1.finbank.co.in:25 -servername mail1.finbank.co.in &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -issuer -subject -dates
+
+# 5. Check Dangling CNAME on promo.finbank.co.in
+dig promo.finbank.co.in CNAME +noall +answer +comments
+# Suppose output shows:
+# ;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 44120
+# promo.finbank.co.in.  300  IN  CNAME  finbank-promo-2025.azurewebsites.net.</code></pre>
+<h3>Root Cause Analysis</h3>
+<ol><li><strong>MTA-STS TLS Failure:</strong> <code>openssl s_client</code> reveals <code>mta-sts.finbank.co.in:443</code> is serving an expired cert or a cert whose SAN only covers <code>*.cdn-provider.com</code> (missing <code>mta-sts.finbank.co.in</code>), OR <code>mail1.finbank.co.in:25</code> is using an internal Root CA / self-signed cert instead of a publicly trusted CA.</li><li><strong>No TLS Failure Reports:</strong> <code>_smtp._tls.finbank.co.in</code> TXT record (<code>v=TLSRPTv1; rua=mailto:tlsrpt@prodmarc.in</code>) was never published.</li><li><strong>Dangling DNS (ASM Finding):</strong> <code>promo.finbank.co.in</code> still has a <code>CNAME</code> pointing to <code>finbank-promo-2025.azurewebsites.net</code>, which returns <code>NXDOMAIN</code> because the Azure App Service was deleted. An attacker can re-register <code>finbank-promo-2025.azurewebsites.net</code> and host credential-harvesting pages under <code>promo.finbank.co.in</code>.</li></ol>
+<h3>Remediation &amp; Customer Summary</h3>
+<ol><li><strong>Dangling DNS (Urgent):</strong> Delete the orphaned <code>CNAME</code> for <code>promo.finbank.co.in</code> immediately in the DNS panel.</li><li><strong>TLS-RPT:</strong> Publish <code>_smtp._tls.finbank.co.in</code> TXT: <code>v=TLSRPTv1; rua=mailto:tlsrpt@prodmarc.in</code>.</li><li><strong>MTA-STS:</strong> Keep <code>mode: testing</code> in <code>/.well-known/mta-sts.txt</code>, fix the TLS certificate SAN/chain on <code>mta-sts.finbank.co.in</code> (and public CA cert on MX), verify with <code>openssl s_client</code>, monitor TLS-RPT JSON reports for 7–14 days, then switch <code>mode: enforce</code> and bump the <code>_mta-sts</code> <code>id=</code> timestamp.</li></ol></main>
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('prep-theme');
+      if (saved) root.setAttribute('data-theme', saved);
+      document.getElementById('themeBtn').addEventListener('click', function() {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('prep-theme', next);
+      });
+    })();
+  </script>
+</body>
+</html>

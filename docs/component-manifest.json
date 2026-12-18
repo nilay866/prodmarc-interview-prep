@@ -1,0 +1,438 @@
+[
+  {
+    "id": "comp-01-email-journey",
+    "num": "01",
+    "title": "How Email Travels (MUA, MTA, SMTP)",
+    "tagline": "Think of sending a real paper letter through two post offices.",
+    "total_seconds": 45.6,
+    "scenes": [
+      {
+        "anim": "journey_write",
+        "heading": "Step 1: You write the letter",
+        "subtitle": "Your app (Gmail / Outlook) = MUA. You write the letter and hit Send.",
+        "spoken": "Suppose you want to send a message to your friend. You open Gmail or Outlook on your phone. In tech, your email app is called an M U A, which simply means your personal mailbox.",
+        "audio": "/audio/comp-01-email-journey/scene-01.m4a",
+        "duration": 12.21
+      },
+      {
+        "anim": "journey_postoffice",
+        "heading": "Step 2: Dropped at your Post Office",
+        "subtitle": "Your mail server (MTA) picks up your letter on port 587.",
+        "spoken": "Your phone does not drive to your friend's house. It hands the letter to your company's post office server over port 587. That server is called an M T A, or mail transfer agent.",
+        "audio": "/audio/comp-01-email-journey/scene-02.m4a",
+        "duration": 12.81
+      },
+      {
+        "anim": "journey_dns_mx",
+        "heading": "Step 3: Checking the Phonebook",
+        "subtitle": "DNS Phonebook replies with the MX record (destination mail server).",
+        "spoken": "Your post office checks the public phonebook, called D N S, asking: where is the receiving post office for gmail dot com? The phonebook answers with an M X record.",
+        "audio": "/audio/comp-01-email-journey/scene-03.m4a",
+        "duration": 10.8
+      },
+      {
+        "anim": "journey_deliver",
+        "heading": "Step 4: Handshake on Port 25",
+        "subtitle": "Servers speak SMTP on port 25 -> Letter lands in friend's Inbox!",
+        "spoken": "Finally, the two post offices talk using a simple text language called S M T P over port 25, and your friend gets the email in their inbox.",
+        "audio": "/audio/comp-01-email-journey/scene-04.m4a",
+        "duration": 9.75
+      }
+    ]
+  },
+  {
+    "id": "comp-02-two-addresses",
+    "num": "02",
+    "title": "Two Addresses: Outer Envelope vs Inner Letter",
+    "tagline": "Why every email has two 'From' addresses\u2014and why hackers abuse it.",
+    "total_seconds": 43.3,
+    "scenes": [
+      {
+        "anim": "two_outer",
+        "heading": "Address #1: Outside the Envelope",
+        "subtitle": "Outer Envelope = Return-Path (hidden from normal users, used for bounces).",
+        "spoken": "Every email secretly has two sender addresses, just like a physical courier. Written on the outside envelope is the return address, called Return-Path. Only mail servers look at it, in case the letter bounces.",
+        "audio": "/audio/comp-02-two-addresses/scene-01.m4a",
+        "duration": 13.68
+      },
+      {
+        "anim": "two_inner",
+        "heading": "Address #2: Inside the Letter",
+        "subtitle": "Inner Letterhead = Visible From: header (what humans see in Inbox!).",
+        "spoken": "Printed on the letterhead inside is the visible From address. This is the only name and email that your friend actually sees on their phone screen.",
+        "audio": "/audio/comp-02-two-addresses/scene-02.m4a",
+        "duration": 8.84
+      },
+      {
+        "anim": "two_mismatch",
+        "heading": "The 1980s Design Flaw",
+        "subtitle": "SMTP never forces Return-Path and visible From: to match.",
+        "spoken": "Here is the crazy part: normal email never checks if the outside envelope matches the inside letterhead! They can be totally different.",
+        "audio": "/audio/comp-02-two-addresses/scene-03.m4a",
+        "duration": 8.31
+      },
+      {
+        "anim": "two_spoof",
+        "heading": "How a Hacker Fakes HDFC Bank",
+        "subtitle": "Without SPF, DKIM & DMARC, anyone can write any From: address.",
+        "spoken": "So a hacker puts their own server on the outside envelope, writes From: support at hdfc bank inside, and without extra security, your inbox displays HDFC Bank!",
+        "audio": "/audio/comp-02-two-addresses/scene-04.m4a",
+        "duration": 12.45
+      }
+    ]
+  },
+  {
+    "id": "comp-03-dns-records",
+    "num": "03",
+    "title": "DNS Basics for Email (A, MX, TXT, CNAME, TTL)",
+    "tagline": "The internet's public notice board where all email rules live.",
+    "total_seconds": 55.9,
+    "scenes": [
+      {
+        "anim": "dns_a_mx",
+        "heading": "A, AAAA, and MX Records",
+        "subtitle": "A = IPv4 address | AAAA = IPv6 address | MX = Mail room server",
+        "spoken": "Think of D N S like a public directory for every company domain. An A record gives the server's I P v4 street address, A A A A gives its I P v6 address, and an M X record points to the company's mail room.",
+        "audio": "/audio/comp-03-dns-records/scene-01.m4a",
+        "duration": 14.24
+      },
+      {
+        "anim": "dns_txt_cname",
+        "heading": "TXT Sticky Notes & CNAME Shortcuts",
+        "subtitle": "TXT = security rule notes | CNAME = forwarding alias to another name",
+        "spoken": "A T X T record is just a public sticky note on the notice board\u2014this is where S P F, D K I M, and DMARC rules are written. A C NAME is an alias sign that says: look over at this other address instead.",
+        "audio": "/audio/comp-03-dns-records/scene-02.m4a",
+        "duration": 14.79
+      },
+      {
+        "anim": "dns_ttl_nx",
+        "heading": "TTL Timer & NXDOMAIN",
+        "subtitle": "TTL = cache timer (propagation wait) | NXDOMAIN = name does not exist",
+        "spoken": "T T L is a timer telling servers how many seconds to remember an answer before checking again. And if you ask for a name that does not exist, D N S replies N X DOMAIN.",
+        "audio": "/audio/comp-03-dns-records/scene-03.m4a",
+        "duration": 11.36
+      },
+      {
+        "anim": "dns_gotchas",
+        "heading": "3 Classic DNS Panel Mistakes",
+        "subtitle": "Watch for: auto-append doubling, >255 char split, & Cloudflare Grey Cloud!",
+        "spoken": "Customers make three classic mistakes in panels: accidentally doubling their domain name, pasting huge D K I M keys without splitting at 255 characters, or leaving Cloudflare's orange proxy cloud turned on for mail C NAMEs.",
+        "audio": "/audio/comp-03-dns-records/scene-04.m4a",
+        "duration": 15.47
+      }
+    ]
+  },
+  {
+    "id": "comp-04-reverse-dns",
+    "num": "04",
+    "title": "Reverse DNS (PTR & FCrDNS)",
+    "tagline": "The caller-ID double-check that stops servers from looking shady.",
+    "total_seconds": 44.8,
+    "scenes": [
+      {
+        "anim": "ptr_forward_vs_back",
+        "heading": "Normal vs Reverse Lookup",
+        "subtitle": "A record: Name -> IP | PTR record: IP -> Name",
+        "spoken": "Normally, you give D N S a name like mail dot acme dot in and get back an I P number. Reverse D N S, called a P T R record, does the opposite: you hand it an I P number and ask who owns it.",
+        "audio": "/audio/comp-04-reverse-dns/scene-01.m4a",
+        "duration": 13.57
+      },
+      {
+        "anim": "ptr_flip",
+        "heading": "Why the IP Gets Flipped Backwards",
+        "subtitle": "192.0.2.10 -> 10.2.0.192.in-addr.arpa. (reads right-to-left!)",
+        "spoken": "To ask D N S about I P 192 dot 0 dot 2 dot 10, you flip the numbers backwards into 10 dot 2 dot 0 dot 192 dot in-addr dot arpa, because D N S always reads from specific on the left to general on the right.",
+        "audio": "/audio/comp-04-reverse-dns/scene-02.m4a",
+        "duration": 16.94
+      },
+      {
+        "anim": "ptr_fcrdns",
+        "heading": "The Full Circle Check (FCrDNS)",
+        "subtitle": "FCrDNS: IP -> PTR Name -> A Record -> Same IP = Trusted!",
+        "spoken": "Smart mail servers do a full circle check called F C r D N S: first IP to hostname via P T R, then hostname back to the exact same IP via an A record. If both match, the mail server is trusted!",
+        "audio": "/audio/comp-04-reverse-dns/scene-03.m4a",
+        "duration": 14.3
+      }
+    ]
+  },
+  {
+    "id": "comp-05-spf",
+    "num": "05",
+    "title": "SPF (Sender Policy Framework)",
+    "tagline": "The public guest list of which delivery trucks may send for you.",
+    "total_seconds": 54.8,
+    "scenes": [
+      {
+        "anim": "spf_guestlist",
+        "heading": "Checking the Truck's License Plate",
+        "subtitle": "SPF checks: Is sending server IP on Return-Path domain's v=spf1 list?",
+        "spoken": "S P F is a guest list published in a T X T record on your domain. When a courier truck arrives at Gmail, Gmail looks at the truck's I P address and checks if that IP is on the Return-Path domain's S P F guest list.",
+        "audio": "/audio/comp-05-spf/scene-01.m4a",
+        "duration": 14.19
+      },
+      {
+        "anim": "spf_mechanisms",
+        "heading": "Direct Numbers vs Referrals",
+        "subtitle": "ip4/ip6 = 0 lookups | include, a, mx, redirect, exists, ptr = +1 lookup each",
+        "spoken": "Direct I P ranges like ip4 and ip6 cost zero extra lookups. But words like include, a, mx, redirect, exists, and ptr tell Gmail to go make extra D N S phone calls to check other lists.",
+        "audio": "/audio/comp-05-spf/scene-02.m4a",
+        "duration": 15.18
+      },
+      {
+        "anim": "spf_ten_limit",
+        "heading": "The Strict 10-Lookup Limit",
+        "subtitle": "11+ DNS lookups = SPF PermError! Fix with SPF flattening or subdomains.",
+        "spoken": "To stop hackers from overloading servers, S P F allows at most 10 D N S lookups total, including nested includes. If a domain hits 11 lookups, Gmail throws an S P F PermError and fails the email!",
+        "audio": "/audio/comp-05-spf/scene-03.m4a",
+        "duration": 13.92
+      },
+      {
+        "anim": "spf_all",
+        "heading": "SoftFail (~all) vs HardFail (-all)",
+        "subtitle": "~all (SoftFail) is best once DMARC is on; never publish two v=spf1 lines!",
+        "spoken": "At the end of the list, dash all means hard fail and reject strangers, while tilde all means soft fail: mark it suspicious, and let DMARC make the final decision.",
+        "audio": "/audio/comp-05-spf/scene-04.m4a",
+        "duration": 11.53
+      }
+    ]
+  },
+  {
+    "id": "comp-06-dkim",
+    "num": "06",
+    "title": "DKIM (The Tamper-Proof Wax Seal)",
+    "tagline": "A cryptographic signature proving the letter wasn't altered in transit.",
+    "total_seconds": 55.2,
+    "scenes": [
+      {
+        "anim": "dkim_sign",
+        "heading": "Stamping with a Private Key",
+        "subtitle": "Sender signs email with secret Private Key (RSA-256) -> DKIM-Signature header.",
+        "spoken": "D K I M works like a royal wax seal. Before sending an email, your server uses a secret Private Key to stamp a mathematical signature, called D K I M Signature, onto the letter.",
+        "audio": "/audio/comp-06-dkim/scene-01.m4a",
+        "duration": 12.79
+      },
+      {
+        "anim": "dkim_selector",
+        "heading": "Selectors & Public Key Lookup",
+        "subtitle": "Receiver fetches Public Key from s1._domainkey.domain.com in DNS.",
+        "spoken": "A tag called a selector, like s1, tells the receiver where to find the matching Public Key in D N S, at s1 dot underscore domainkey dot yourdomain. Using selectors lets you rotate keys safely or let different tools sign.",
+        "audio": "/audio/comp-06-dkim/scene-02.m4a",
+        "duration": 14.53
+      },
+      {
+        "anim": "dkim_bh",
+        "heading": "Two Seals: Body Hash (bh=) & Signature (b=)",
+        "subtitle": "bh= = fingerprint of body | b= = encrypted seal of headers + bh=",
+        "spoken": "D K I M creates two fingerprints: b h hashes only the message body, and b signs the headers plus that body hash. If a server adds a legal footer on the way, b h breaks immediately!",
+        "audio": "/audio/comp-06-dkim/scene-03.m4a",
+        "duration": 12.62
+      },
+      {
+        "anim": "dkim_canon",
+        "heading": "Simple vs Relaxed Folding",
+        "subtitle": "Use c=relaxed/relaxed so harmless relay whitespace doesn't break DKIM.",
+        "spoken": "Because relays sometimes tweak blank spaces, D K I M uses canonicalization. Simple mode fails if even one space changes, while relaxed slash relaxed cleans up minor spacing first so transit edits don't break your seal.",
+        "audio": "/audio/comp-06-dkim/scene-04.m4a",
+        "duration": 15.25
+      }
+    ]
+  },
+  {
+    "id": "comp-07-dmarc",
+    "num": "07",
+    "title": "DMARC (The Security Guard & Alignment)",
+    "tagline": "Making sure the visible From: name actually matches the truck or wax seal.",
+    "total_seconds": 37.7,
+    "scenes": [
+      {
+        "anim": "dmarc_gap",
+        "heading": "The Missing Link Before DMARC",
+        "subtitle": "SPF & DKIM pass for their own domains\u2014DMARC ties them to visible From:!",
+        "spoken": "Wait: earlier we saw S P F checks the outer envelope, and D K I M checks the wax seal. Neither of them checked whether the visible From address that humans read actually matched!",
+        "audio": "/audio/comp-07-dmarc/scene-01.m4a",
+        "duration": 10.94
+      },
+      {
+        "anim": "dmarc_align",
+        "heading": "Alignment (The Matching Rule)",
+        "subtitle": "DMARC PASS = (SPF Pass + Align) OR (DKIM Pass + Align).",
+        "spoken": "DMARC adds one golden rule called Alignment: the visible From domain must match EITHER the S P F Return-Path domain OR the D K I M signing domain. Relaxed alignment allows subdomains; strict demands an exact match.",
+        "audio": "/audio/comp-07-dmarc/scene-02.m4a",
+        "duration": 14.81
+      },
+      {
+        "anim": "dmarc_policy",
+        "heading": "The 3 Policies: None, Quarantine, Reject",
+        "subtitle": "Safe rollout: p=none -> p=quarantine (pct=10..100) -> p=reject!",
+        "spoken": "DMARC gives you three safety levels: p equals none only watches and logs; p equals quarantine sends fakes to spam; and p equals reject blocks fakes completely at the door.",
+        "audio": "/audio/comp-07-dmarc/scene-03.m4a",
+        "duration": 11.93
+      }
+    ]
+  },
+  {
+    "id": "comp-08-dmarc-reports",
+    "num": "08",
+    "title": "DMARC Reports (rua vs ruf)",
+    "tagline": "How ProDMARC sees every legitimate and spoofed sender across the world.",
+    "total_seconds": 42.6,
+    "scenes": [
+      {
+        "anim": "rep_rua",
+        "heading": "rua = Daily Attendance Sheet (XML)",
+        "subtitle": "rua = Daily XML summary counts (IPs, pass/fail). Backbone of ProDMARC!",
+        "spoken": "Every day, Gmail and Outlook send r u a aggregate reports back to ProDMARC. Think of r u a as an attendance spreadsheet: which I Ps sent mail using your domain, how many passed, and how many failed\u2014with zero private message text.",
+        "audio": "/audio/comp-08-dmarc-reports/scene-01.m4a",
+        "duration": 15.83
+      },
+      {
+        "anim": "rep_ruf",
+        "heading": "ruf = Forensic Failure Sample",
+        "subtitle": "ruf = Real-time failure sample (rarely sent by Gmail/O365 due to privacy).",
+        "spoken": "R u f stands for forensic reports\u2014individual copies of failing emails sent right away. Because r u f can expose personal data, big providers like Gmail and Microsoft rarely send them due to privacy laws like G D P R.",
+        "audio": "/audio/comp-08-dmarc-reports/scene-02.m4a",
+        "duration": 15.44
+      },
+      {
+        "anim": "rep_workflow",
+        "heading": "Why Reports Come Before Enforcement",
+        "subtitle": "Audit rua on p=none -> Fix every real vendor -> Then move to p=reject.",
+        "spoken": "Before turning on p equals reject, a ProDMARC consultant reads r u a reports on p equals none to spot every legitimate marketing or billing tool so nothing important gets blocked!",
+        "audio": "/audio/comp-08-dmarc-reports/scene-03.m4a",
+        "duration": 11.38
+      }
+    ]
+  },
+  {
+    "id": "comp-09-forwarding-arc",
+    "num": "09",
+    "title": "Forwarding, SRS & ARC",
+    "tagline": "Why auto-forwarding breaks SPF, and how SRS & ARC rescue real emails.",
+    "total_seconds": 38.4,
+    "scenes": [
+      {
+        "anim": "fwd_break_spf",
+        "heading": "Why Auto-Forwarding Breaks SPF",
+        "subtitle": "Forwarder's IP isn't in original vendor's SPF list -> SPF fails at Gmail.",
+        "spoken": "Suppose a vendor emails your partner, and your partner auto-forwards that letter to your Gmail. Gmail sees your partner's truck I P, not the vendor's IP, so S P F fails!",
+        "audio": "/audio/comp-09-forwarding-arc/scene-01.m4a",
+        "duration": 12.11
+      },
+      {
+        "anim": "fwd_dkim",
+        "heading": "When DKIM Saves It (or Breaks Too)",
+        "subtitle": "Untouched body -> DKIM saves DMARC | Modified footer -> DKIM breaks too!",
+        "spoken": "If the forwarder didn't change the letter, the D K I M wax seal stays intact and saves DMARC. But if a mailing list adds an unsubscribe footer, it cracks the wax seal too!",
+        "audio": "/audio/comp-09-forwarding-arc/scene-02.m4a",
+        "duration": 11.54
+      },
+      {
+        "anim": "fwd_srs_arc",
+        "heading": "Two Fixes: SRS & ARC Notary",
+        "subtitle": "SRS rewrites Return-Path | ARC chains signed pass stamps across hops.",
+        "spoken": "Forwarders fix this in two ways: S R S rewrites the outer envelope to the forwarder's own address so S P F passes, while A R C acts like a notary stamp proving the email passed S P F and D K I M before it was forwarded.",
+        "audio": "/audio/comp-09-forwarding-arc/scene-03.m4a",
+        "duration": 14.74
+      }
+    ]
+  },
+  {
+    "id": "comp-10-bimi",
+    "num": "10",
+    "title": "BIMI (Brand Logo in the Inbox)",
+    "tagline": "Displaying your verified company logo next to your emails.",
+    "total_seconds": 39.5,
+    "scenes": [
+      {
+        "anim": "bimi_what",
+        "heading": "What BIMI Does",
+        "subtitle": "BIMI = Verified Brand Logo inside Gmail / Yahoo / Apple Mail.",
+        "spoken": "Have you ever seen a company's official logo appear right beside their email in Gmail or Apple Mail? That is B I M I\u2014it gives users instant visual proof the email is genuine.",
+        "audio": "/audio/comp-10-bimi/scene-01.m4a",
+        "duration": 11.44
+      },
+      {
+        "anim": "bimi_prereq",
+        "heading": "Strict Requirements Before BIMI Works",
+        "subtitle": "Prerequisite #1: DMARC at p=quarantine (pct=100) or p=reject.",
+        "spoken": "You cannot cheat your way into B I M I. First, your DMARC policy must already be enforced at p equals quarantine 100 percent or p equals reject. P equals none will never qualify!",
+        "audio": "/audio/comp-10-bimi/scene-02.m4a",
+        "duration": 13.18
+      },
+      {
+        "anim": "bimi_dns",
+        "heading": "SVG Tiny PS Logo + VMC Certificate",
+        "subtitle": "default._bimi TXT -> points to SVG Tiny PS logo + VMC/CMC certificate.",
+        "spoken": "Second, you host a special square logo in S V G Tiny P S format over HTTPS, get a Verified Mark Certificate for trademarked logos, and publish a default dot underscore bimi T X T record in D N S.",
+        "audio": "/audio/comp-10-bimi/scene-03.m4a",
+        "duration": 14.86
+      }
+    ]
+  },
+  {
+    "id": "comp-11-mtasts-tlsrpt",
+    "num": "11",
+    "title": "MTA-STS & TLS-RPT",
+    "tagline": "Locking the mail truck with encryption and getting alerts if it breaks.",
+    "total_seconds": 43.9,
+    "scenes": [
+      {
+        "anim": "mtasts_problem",
+        "heading": "The Downgrade Attack Problem",
+        "subtitle": "Without MTA-STS, a network attacker can strip STARTTLS encryption.",
+        "spoken": "Normal mail servers try to use encrypted T L S, called STARTTLS. But an attacker sitting on the network can shout: I don't support encryption! and force servers to send email in plain readable text.",
+        "audio": "/audio/comp-11-mtasts-tlsrpt/scene-01.m4a",
+        "duration": 13.11
+      },
+      {
+        "anim": "mtasts_fix",
+        "heading": "MTA-STS: The Armored Truck Rule",
+        "subtitle": "_mta-sts TXT + https://mta-sts.domain/.well-known/mta-sts.txt",
+        "spoken": "M T A S T S stops that completely. You publish an underscore mta-sts record in D N S and a policy file over HTTPS listing your real mail server names. Senders cache it and refuse to deliver without valid encryption!",
+        "audio": "/audio/comp-11-mtasts-tlsrpt/scene-02.m4a",
+        "duration": 15.36
+      },
+      {
+        "anim": "tlsrpt_flow",
+        "heading": "TLS-RPT: Encryption Failure Alerts",
+        "subtitle": "_smtp._tls TXT -> daily JSON reports while testing MTA-STS safely.",
+        "spoken": "Before switching M T A S T S from testing to enforce, you add a T L S R P T record at underscore smtp dot underscore tls. Whenever an external server hits a bad certificate, it emails you a daily JSON report.",
+        "audio": "/audio/comp-11-mtasts-tlsrpt/scene-03.m4a",
+        "duration": 15.44
+      }
+    ]
+  },
+  {
+    "id": "comp-12-bec-dangling-dns",
+    "num": "12",
+    "title": "BEC, Lookalike Domains & Dangling DNS",
+    "tagline": "Why scammers bypass DMARC\u2014and how Attack Surface Monitoring catches them.",
+    "total_seconds": 45.0,
+    "scenes": [
+      {
+        "anim": "bec_display",
+        "heading": "Display-Name Spoofing & Lookalikes",
+        "subtitle": "DMARC stops @acme.in spoofs, NOT \"CEO\" <evil@gmail.com> or acrne.in!",
+        "spoken": "Even with DMARC p equals reject, scammers still send Business Email Compromise attacks! They put your C E O's name on a free gmail account, or register a lookalike domain like a c m e hyphen pay dot in, which passes their own DMARC.",
+        "audio": "/audio/comp-12-bec-dangling-dns/scene-01.m4a",
+        "duration": 16.79
+      },
+      {
+        "anim": "dangling_cname",
+        "heading": "Dangling DNS (Abandoned Subdomains)",
+        "subtitle": "Orphaned CNAME -> NXDOMAIN -> Attacker claims cloud host & hijacks subdomain!",
+        "spoken": "Dangling D N S happens when a company deletes a cloud website, like an Azure app, but forgets to remove the C NAME record pointing to it. That dead target returns N X DOMAIN\u2014so a hacker can claim that exact cloud name and hijack your subdomain!",
+        "audio": "/audio/comp-12-bec-dangling-dns/scene-02.m4a",
+        "duration": 16.09
+      },
+      {
+        "anim": "asm_defense",
+        "heading": "How ProDMARC & ASM Catch Both",
+        "subtitle": "ASM finds Dangling DNS & lookalikes; gateways catch BEC display names.",
+        "spoken": "That is why Attack Surface Monitoring scans continuously for dangling N X DOMAIN records and lookalike domains, while email gateways block Reply-To mismatches and display-name impersonation.",
+        "audio": "/audio/comp-12-bec-dangling-dns/scene-03.m4a",
+        "duration": 12.13
+      }
+    ]
+  }
+]

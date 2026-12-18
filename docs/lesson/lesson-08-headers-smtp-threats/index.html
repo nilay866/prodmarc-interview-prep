@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Lesson 8: Reading Email Headers, Bounce Errors &amp; Real Threats — ProDMARC Prep</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #334155;
+      --quote-bg: #172554;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --border: #cbd5e1;
+      --quote-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top) 12px 10px 12px;
+      backdrop-filter: blur(10px);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      color: var(--accent);
+    }
+    .theme-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-pill.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 64px 16px;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 {
+      font-size: 1.22rem;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+    pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 12px 0;
+    }
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      word-break: normal;
+      white-space: pre;
+    }
+    blockquote {
+      margin: 10px 0 16px;
+      padding: 12px 14px;
+      background: var(--quote-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      font-size: 15.5px;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--surface); font-weight: 700; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    .card span { color: var(--muted); font-size: 14px; }
+    details {
+      margin: 14px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 12px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▶";
+      font-size: 11px;
+      margin-right: 10px;
+      transition: transform 0.15s ease;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+    details[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--accent-soft);
+    }
+    .details-body {
+      padding: 12px 14px;
+    }
+    .details-body > :first-child { margin-top: 0; }
+    .details-body > :last-child { margin-bottom: 0; }
+    .lesson-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .lesson-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .lesson-nav-btn.primary {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .lesson-nav-btn.disabled {
+      color: var(--muted);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .vp-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0 22px;
+    }
+    .vp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .vp-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .vp-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    .vp-stage-box {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .vp-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vp-captions {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .vp-scene-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .vp-analogy {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 3px;
+    }
+    [data-theme="light"] .vp-analogy {
+      color: #b45309;
+    }
+    .vp-caption-text {
+      font-size: 14.5px;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .vp-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-scrubber {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+    }
+    .vp-scene-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vp-dot {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vp-dot.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .vp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vp-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cv-picker {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 12px;
+      scrollbar-width: none;
+    }
+    .cv-picker::-webkit-scrollbar { display: none; }
+    .cv-chip {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-chip.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-player {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .cv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cv-num {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .cv-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      flex: 1 1 auto;
+    }
+    .cv-dur {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .cv-tagline {
+      margin: 6px 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .cv-canvas-box {
+      width: 100%;
+      aspect-ratio: 800 / 430;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cv-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cv-subbox {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cv-scene-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .cv-sub {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .cv-scenes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .cv-scene-pill {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cv-scene-pill.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cv-btn {
+      flex: 1 1 auto;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+  <script src="../../lesson-videos.js" defer></script>
+  <script src="../../component-videos.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">ProDMARC Prep Reader</div>
+      <button class="theme-btn" id="themeBtn" type="button">Light / Dark</button>
+    </div>
+    <nav><a href="../../index.html" class="nav-pill ">Home</a>
+<a href="../../watch/index.html" class="nav-pill ">12 Videos (Voice)</a>
+<a href="../../lessons/index.html" class="nav-pill active">Lessons</a>
+<a href="../../videos/index.html" class="nav-pill ">Diagrams</a>
+<a href="../../doc/qa/index.html" class="nav-pill">20 Q&amp;A</a>
+<a href="../../doc/labs/index.html" class="nav-pill">3 Labs</a>
+<a href="../../doc/cheatsheet/index.html" class="nav-pill">DNS Cheat-Sheet</a>
+<a href="../../doc/script/index.html" class="nav-pill">Audit Script</a>
+<a href="../../doc/mock/index.html" class="nav-pill">Mock + Rubric</a></nav>
+  </header>
+  <main><div data-lesson-video="lesson-08-headers-smtp-threats"></div><h1>Lesson 8: Reading Email Headers, Bounce Errors &amp; Real Threats</h1>
+<blockquote><strong>Big Idea in 1 Line:</strong> Raw email headers are like <strong>passport stamps</strong>—read them from <strong>bottom to top</strong> to find the true sender, why a mail bounced, or if a hacker is impersonating your brand.</blockquote>
+<hr>
+<h2>1. How to Read Raw Email Headers (Bottom to Top!)</h2>
+<p>Every time an email passes through a server, that server stamps a <strong><code>Received:</code></strong> line at the <strong>TOP</strong> of the file. So:</p>
+<ul><li><strong>TOP <code>Received:</code></strong> = Last server (Your inbox, most trusted!).</li><li><strong>BOTTOM <code>Received:</code></strong> = First server (Where the email actually started!).</li></ul>
+<pre data-lang="text"><code>Authentication-Results: mx.google.com;
+       spf=fail (sender IP is 185.220.101.44) smtp.mailfrom=ceo@acme.in;
+       dkim=none;
+       dmarc=fail (p=NONE) header.from=acme.in
+Received: from gw.acme.in by mx.google.com ...        &lt;-- TOP (Last hop)
+Received: from [185.220.101.44] by gw.acme.in ...     &lt;-- BOTTOM (True attacker IP!)
+From: &quot;Rajesh CEO&quot; &lt;ceo@acme.in&gt;
+Reply-To: &quot;Rajesh CEO&quot; &lt;rajesh.exec@gmail.com&gt;        &lt;-- TRAP! Replies go to Gmail!
+Message-ID: &lt;9928174@unknownhost.ru&gt;                  &lt;-- Domain reveals real sender!</code></pre>
+<h3>4 Header Fields You Always Check:</h3>
+<ol><li><strong><code>Received:</code> (Bottom -&gt; Top):</strong> Finds the real originating IP.</li><li><strong><code>Authentication-Results:</code></strong> Shows Gmail/Outlook&#x27;s final verdict (<code>spf=</code>, <code>dkim=</code>, <code>dmarc=</code>, <code>arc=</code>).</li><li><strong><code>Reply-To:</code></strong> Does clicking &quot;Reply&quot; send money/data to a weird <code>@gmail.com</code> address?</li><li><strong><code>Message-ID:</code></strong> Unique ID stamped by the sending server—often exposes a sketchy domain like <code>@unknownhost.ru</code>.</li></ol>
+<hr>
+<h2>2. Bounce Codes (<code>4xx</code> vs <code>5xx</code>) &amp; Firewall NAT/VIPs</h2>
+<p>When email fails, the server returns a 3-digit <strong>SMTP bounce code</strong>:</p>
+<ul><li><strong><code>4xx</code> (e.g., <code>421 4.7.0</code>) = Temporary Delay (&quot;Try again later&quot;):</strong></li><li>Often caused by rate-limiting, <strong>greylisting</strong> (temporarily rejecting unknown servers to see if they retry properly), or a temporary DNS glitch (<code>TempError</code>).</li><li><strong><code>5xx</code> (e.g., <code>550 5.7.1</code>) = Permanent Block (&quot;Never coming through&quot;):</strong></li><li>Blocked by DMARC <code>p=reject</code>, missing reverse DNS (<code>PTR</code>), or IP listed on a <strong>Blacklist/RBL</strong> (like Spamhaus).</li></ul>
+<h3>Firewall Tip (<code>NAT</code> / <code>SNAT</code> vs Non-SNAT VIP):</h3>
+<ul><li>If a firewall runs <strong>SNAT</strong> (<em>Source NAT</em>) on email traffic, it replaces the sender&#x27;s real IP with the firewall&#x27;s own IP—hiding the true source in <code>Received:</code> headers and breaking SPF checks!</li><li>Using a <strong>non-SNAT VIP</strong> preserves the real source IP so logs, ACLs, and SPF stay accurate.</li></ul>
+<hr>
+<h2>3. Threats DMARC Stops vs Threats DMARC Cannot Stop</h2>
+<div class="table-wrap"><table><thead><tr><th>Attack Type</th><th>Example</th><th>Does DMARC <code>p=reject</code> Stop It?</th><th>How We Catch It</th></tr></thead><tbody><tr><td><strong>Direct Domain Spoofing</strong></td><td><code>From: ceo@acme.in</code> from hacker IP</td><td><strong>YES</strong></td><td>DMARC <code>p=reject</code> blocks it</td></tr><tr><td><strong>BEC Display-Name Spoof</strong></td><td><code>From: &quot;CEO Name&quot; &lt;evil@gmail.com&gt;</code></td><td><strong>NO</strong> (<code>gmail.com</code> passes its own DMARC!)</td><td>Email gateway impersonation rules + <code>Reply-To</code> check</td></tr><tr><td><strong>Lookalike / Cousin Domain</strong></td><td><code>From: ceo@acrne.in</code> (<code>rn</code> looks like <code>m</code>)</td><td><strong>NO</strong> (<code>acrne.in</code> passes its own DMARC!)</td><td><strong>ASM</strong> (Attack Surface Monitoring) + takedowns</td></tr></tbody></table></div>
+<h3>Dangling DNS (Huge ASM Risk!)</h3>
+<p>Suppose <code>promo.acme.in</code> has a <strong><code>CNAME</code></strong> pointing to an old Azure site <code>acme-promo.azurewebsites.net</code>. Later, the team deletes the Azure site, <strong>but forgets to delete the CNAME in DNS!</strong> Now <code>dig</code> returns <strong><code>NXDOMAIN</code></strong> on that target. A hacker can register <code>acme-promo.azurewebsites.net</code> on Azure and <strong>take over <code>promo.acme.in</code></strong> to host phishing pages!</p>
+<ul><li><strong>Fix:</strong> Delete orphaned CNAMEs returning <code>NXDOMAIN</code> immediately.</li></ul>
+<hr>
+<h2>4. Checking TLS Certificate Errors with <code>openssl</code></h2>
+<p>If an email server uses a self-signed or <strong>internal Root CA</strong> certificate (instead of a public CA like Let&#x27;s Encrypt/DigiCert), external servers won&#x27;t trust it—breaking <strong>MTA-STS</strong>. Run this command to inspect the certificate chain, expiry, and hostname (<code>SAN</code>):</p>
+<pre data-lang="bash"><code>openssl s_client -starttls smtp -connect mail.acme.in:25 -servername mail.acme.in -showcerts</code></pre>
+<p>Look at <code>Verify return code: 0 (ok)</code> at the bottom. If it says <code>19 (self-signed certificate in certificate chain)</code> or expired, replace it with a publicly trusted CA cert!</p>
+<hr>
+<h2>Watch / Search on YouTube</h2>
+<ul><li><code>&quot;How to Read Email Headers for Phishing&quot;</code></li><li><code>&quot;Subdomain Takeover Dangling DNS Explained&quot;</code></li></ul>
+<h2>Quick Check (Tap to Reveal Answer)</h2>
+<p>A company has <code>p=reject</code> on <code>acme.in</code>, yet their CFO received a phishing email saying <code>From: &quot;CEO Rajesh&quot; &lt;rajesh.ceo.199@gmail.com&gt;</code>. Why didn&#x27;t DMARC stop it?</p>
+<details><summary>Reveal Answer</summary><div class="details-body"><p>Because DMARC only checks the <strong>domain after <code>@</code></strong> (<code>gmail.com</code>). Since the email genuinely came from <code>gmail.com</code>, it passed Gmail&#x27;s own SPF, DKIM, and DMARC! This is <strong>Display-Name BEC</strong>, which must be stopped by gateway anti-impersonation policies and user alerts.</p></div></details><div class="lesson-nav"><a class="lesson-nav-btn" href="../../lesson/lesson-07-bimi-mtasts-tlsrpt/index.html">← Previous Lesson</a><a class="lesson-nav-btn" href="../../lessons/index.html">All Lessons</a><a class="lesson-nav-btn primary" href="../../lesson/lesson-09-csm-support-escalation/index.html">Next Lesson →</a></div></main>
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('prep-theme');
+      if (saved) root.setAttribute('data-theme', saved);
+      document.getElementById('themeBtn').addEventListener('click', function() {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('prep-theme', next);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+# ProDMARC Cyber Security Consultant — 20-Question Rapid-Fire Q&A Bank
+
+**Target Role:** Cyber Security Consultant – ProDMARC Support (Progist Solutions LLP, Thane)  
+**Format:** 30-second spoken answers (~65–85 words each). Crisp, empirical, grounded in Nilay's real Postfix/OpenDKIM, non-SNAT FortiGate VIP, SEPM/Wazuh runbook, and enterprise support experience.
+
+---
+
+## 1. Email Authentication Protocols (SPF, DKIM, DMARC, BIMI, MTA-STS, TLS-RPT)
+
+### Q1. Walk me through how SPF, DKIM, and DMARC work together.
+> **30s Answer:** "SPF validates whether the sending server's IP is authorized in the domain's DNS TXT record against the `Return-Path` (RFC 5321.MailFrom). DKIM uses asymmetric cryptography—the sender signs headers and body with a private key, and the receiver verifies it via the selector's public key in DNS. DMARC ties both to the visible `From` header (RFC 5322.From) through alignment—requiring either SPF or DKIM to pass *and* align—and tells the receiver what to do on failure (`none`, `quarantine`, `reject`) while sending `rua`/`ruf` reports."
+
+### Q2. What is the SPF 10-DNS-lookup limit, and what happens if a domain exceeds it?
+> **30s Answer:** "Per RFC 7208, evaluating an SPF record allows at most 10 mechanisms that trigger DNS lookups—`include`, `a`, `mx`, `ptr`, `exists`, and `redirect`—including nested lookups inside `include`s. Mechanisms like `ip4`, `ip6`, and `all` cost zero lookups. Exceeding 10 causes an `SPF PermError`, which receivers treat as an SPF failure and DMARC treats as non-passing. We fix it by removing unused vendors, replacing `a`/`mx` with explicit `ip4` CIDRs, using subdomains for third-party senders, or dynamic SPF flattening."
+
+### Q3. Why is `~all` (SoftFail) often preferred over `-all` (Fail) once DMARC is enforced?
+> **30s Answer:** "With `-all`, some legacy gateways reject on SPF failure alone before even checking DKIM or DMARC. If a legitimate email is forwarded, forwarding breaks SPF because the forwarder's IP isn't in the original sender's SPF record—even though DKIM still passes. Using `~all` lets DMARC make the final policy decision based on DKIM alignment, preventing false-positive drops on forwarded mail while DMARC `p=reject` still blocks unaligned spoofing."
+
+### Q4. Explain DKIM signing, selectors, and canonicalization.
+> **30s Answer:** "In my production Dockerized Postfix + OpenDKIM setup, we signed outbound alerts using RSA-256 (`rsa-sha256`). A selector (like `s1._domainkey.domain.com`) lets a domain host multiple active public keys for different senders or zero-downtime key rotation. Canonicalization (`relaxed/relaxed` vs `simple/simple`) defines how whitespace and header folding are normalized before hashing—`relaxed/relaxed` tolerates minor transit whitespace changes so intermediate MTAs don't break the `bh=` body hash."
+
+### Q5. What is DMARC alignment (Relaxed vs Strict) for both SPF and DKIM?
+> **30s Answer:** "Alignment compares the visible `From:` domain against the `Return-Path` domain (for SPF) and the `d=` domain in `DKIM-Signature` (for DKIM). In relaxed mode (`aspf=r; adkim=r`, the default), organizational domains must match—so `mail.company.com` aligns with `company.com`. In strict mode (`aspf=s; adkim=s`), they must match exactly. We typically keep relaxed alignment during onboarding so subdomains for marketing or ticketing don't break DMARC."
+
+### Q6. How do you safely move a customer from `p=none` to `p=reject`?
+> **30s Answer:** "I treat it like a production migration runbook—similar to when I migrated 200+ endpoints on SEPM 14.3. First, deploy `p=none` with `rua=` enabled to ProDMARC and inventory every legitimate sender in the aggregate reports. Second, fix SPF/DKIM alignment for each authorized vendor and decommission shadow IT senders. Third, move to `p=quarantine` starting with a low `pct=` (e.g., `pct=10` → `50` → `100`) while monitoring bounces. Finally, cut over to `p=reject; pct=100`."
+
+### Q7. What is the difference between `rua` and `ruf` DMARC reports, and why do many providers restrict `ruf`?
+> **30s Answer:** "`rua` (Aggregate) reports are daily XML summaries of IP volumes, SPF/DKIM pass/fail counts, and alignment—they contain no email content and are the backbone of ProDMARC dashboards. `ruf` (Forensic) reports are real-time failure samples containing message headers and sometimes body snippets. Major mailbox providers like Gmail and Microsoft rarely send `ruf` due to PII and privacy regulations (GDPR), so we rely on `rua` for trend analysis and `ruf` only where supported."
+
+### Q8. What is BIMI, and what are its exact prerequisites?
+> **30s Answer:** "BIMI (Brand Indicators for Message Identification) displays a verified brand logo next to the email in supported inboxes. It requires: first, DMARC enforcement at `p=quarantine` (`pct=100`) or `p=reject`—`p=none` is ineligible; second, an SVG Tiny PS-compliant logo hosted over HTTPS; third, a `default._bimi.<domain>` TXT record (`v=BIMI1; l=...; a=...`); and fourth, for providers like Gmail and Apple Mail, a Verified Mark Certificate (VMC) or Common Mark Certificate (CMC) issued by an approved authority."
+
+### Q9. How do MTA-STS and TLS-RPT complement DMARC?
+> **30s Answer:** "DMARC authenticates the sender, whereas MTA-STS enforces encryption in transit against SMTP downgrade and MITM attacks. The domain publishes `_mta-sts.<domain>` in DNS and a policy file at `https://mta-sts.<domain>/.well-known/mta-sts.txt` (`testing` or `enforce`) listing valid MX hostnames. TLS-RPT (`_smtp._tls.<domain>`) instructs sending MTAs to send daily JSON reports of TLS negotiation successes and failures—giving visibility before flipping MTA-STS to `enforce`."
+
+---
+
+## 2. Email Architecture, Headers, SMTP & Deliverability Triage
+
+### Q10. When triaging a raw email header, what is the exact order of checks you run?
+> **30s Answer:** "First, I read `Received:` headers bottom-to-top to trace the true originating IP and check for unexpected hops or relay delays. Second, I inspect `Authentication-Results` for SPF, DKIM, and DMARC verdicts and check if `ARC` headers exist for forwarded mail. Third, I compare `From:`, `Return-Path`, `Reply-To`, and `Message-ID` domains for spoofing or BEC indicators. Finally, I verify the live DNS records with `dig` to confirm whether the failure is DNS-side or server-side."
+
+### Q11. Tell me about a real SMTP/relay issue you solved and how it applies to ProDMARC support.
+> **30s Answer:** "At Integrated Infosec, I consolidated 4 distributed Wazuh SIEMs and LibreNMS into a Dockerized Postfix + OpenDKIM (RSA-256) relay feeding Frappe Helpdesk. A key design detail was placing the relay behind **non-SNAT FortiGate VIPs** so the real source IPs were preserved for access control and audit logs rather than masked by the firewall's interface IP. That taught me directly how NAT/VIP misconfigurations skew SPF checks and `Received` headers."
+
+### Q12. A customer's legitimate email bounced with `550 5.7.1` or `421 4.7.0`. How do you triage 4xx vs 5xx?
+> **30s Answer:** "4xx codes (like `421 4.7.0`) are temporary deferrals—often rate-limiting, greylisting, or transient DNS/TLS issues; the MTA retries. 5xx codes (like `550 5.7.1`) are permanent rejections—policy blocks, DMARC `p=reject`, missing PTR/FCrDNS, or RBL blacklisting. I read the exact enhanced status code and diagnostic text in the DSN, check the sending IP against Spamhaus/Barracuda, verify PTR/forward-confirmed rDNS, and test `HELO/EHLO` and TLS handshake."
+
+### Q13. How does email forwarding break SPF, and how does ARC help?
+> **30s Answer:** "When Mailbox A forwards a message to Mailbox B without rewriting `Return-Path` (SRS), Mailbox B sees Mailbox A's IP instead of the original sender's IP, so SPF fails. If Mailbox A preserves the body and headers, DKIM still passes and saves DMARC. If Mailbox A modifies the subject or footer (like a mailing list), DKIM breaks too. **ARC (Authenticated Received Chain)** lets the forwarder cryptographically sign the original `Authentication-Results` so Mailbox B can trust the prior pass."
+
+---
+
+## 3. DNS Management, Threats (BEC/Spoofing), Dangling DNS & ASM
+
+### Q14. What common DNS panel mistakes do customers make when configuring SPF/DKIM/DMARC?
+> **30s Answer:** "Four classic mistakes: first, publishing two separate `v=spf1` TXT records instead of merging them—which causes an immediate `SPF PermError`. Second, entering `_dmarc.example.com` in a panel that auto-appends `.example.com`, creating `_dmarc.example.com.example.com`. Third, enabling Cloudflare's orange-cloud proxy on CNAMEs used for DKIM delegation or `mta-sts` when DNS-only is required. Fourth, pasting a 2048-bit DKIM key without splitting >255-character strings properly."
+
+### Q15. How do you distinguish BEC / Display-Name Spoofing from direct domain spoofing?
+> **30s Answer:** "Direct domain spoofing fakes the actual `From:` domain (`ceo@company.com`), which DMARC `p=reject` stops. BEC often uses **display-name spoofing** (`"CEO Name" <attacker@gmail.com>`) or **cousin/lookalike domains** (`companny.com` or homoglyphs) where the attacker's own domain passes SPF, DKIM, and DMARC! Here, DMARC won't block it—you must flag `Reply-To` mismatches, newly registered lookalike domains, and enforce gateway anti-impersonation rules plus user warnings."
+
+### Q16. What is Dangling DNS, and why is it part of Attack Surface Monitoring (ASM)?
+> **30s Answer:** "Dangling DNS happens when a domain has an active DNS record—usually a `CNAME` like `events.company.com` pointing to a third-party SaaS or cloud resource (`app.herokuapp.com` or an S3 bucket)—after the underlying resource was deleted. If `dig` returns `NXDOMAIN` on the target, an attacker can claim that exact cloud endpoint and serve phishing pages or even pass domain validation on the customer's trusted subdomain. ASM continuously scans for these orphaned records."
+
+### Q17. A customer's internal Root CA or custom TLS certificate is causing SMTP/MTA-STS failures. How do you check it?
+> **30s Answer:** "Public MTAs only trust publicly trusted CAs—not internal Root CAs. Using `openssl s_client -starttls smtp -connect mail.domain.com:25 -showcerts` for SMTP, or `openssl s_client -connect mta-sts.domain.com:443 -servername mta-sts.domain.com` for MTA-STS, I inspect the full chain, SANs, and expiry. Having deployed internal Root CAs and debugged Squid SSL-Bump/Caddy TLS at Integrated Infosec, I immediately spot missing intermediates, hostname mismatches, or self-signed certs."
+
+---
+
+## 4. Customer Support, Executive Communication & Engineering Escalations
+
+### Q18. How do you explain DMARC `p=reject` to a non-technical CFO or Marketing Director?
+> **30s Answer:** "I avoid RFC jargon and use a passport analogy: 'Think of DMARC as passport control for your company's brand. Right now (`p=none`), we're only logging who enters using your name. Moving to `p=reject` tells Gmail and Outlook to turn away anyone without a verified cryptographic passport—blocking fraudsters from impersonating your finance team or invoicing your clients, without affecting legitimate mail once our vendor checklist is complete.'"
+
+### Q19. An enterprise client escalates angrily: "We turned on DMARC and our invoices are bouncing!" What do you do?
+> **30s Answer:** "First, acknowledge the business impact and ask for one sample bounce/header immediately. Second, check ProDMARC `rua` data and run `dig` to see if it's an unaligned billing vendor, an SPF >10 lookup `PermError`, or a broken DKIM key. Third, if revenue-critical mail is actively dropping, recommend an immediate temporary rollback from `p=reject`/`quarantine` to `p=none` (or lowering `pct`) to restore delivery, then fix alignment and re-enforce."
+
+### Q20. What do you include when escalating a bug or platform issue to ProDMARC Engineering/Product?
+> **30s Answer:** "At Kanishka Software and Integrated Infosec, I learned engineers hate vague tickets. My escalation packet always includes: tenant/domain name, exact UTC timestamp, raw `.eml` or full headers, `dig` + `openssl` outputs proving live DNS/TLS state, the ProDMARC UI/API screenshot or `rua` XML snippet, steps to reproduce, and what I already ruled out (e.g., confirmed DNS propagation and no SPF PermError)."

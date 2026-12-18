@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Lesson 6: Email Forwarding, SRS &amp; ARC — ProDMARC Prep</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #334155;
+      --quote-bg: #172554;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --border: #cbd5e1;
+      --quote-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top) 12px 10px 12px;
+      backdrop-filter: blur(10px);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      color: var(--accent);
+    }
+    .theme-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-pill.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 64px 16px;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 {
+      font-size: 1.22rem;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    li { margin: 6px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+    pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 12px 0;
+    }
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      word-break: normal;
+      white-space: pre;
+    }
+    blockquote {
+      margin: 10px 0 16px;
+      padding: 12px 14px;
+      background: var(--quote-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      font-size: 15.5px;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--surface); font-weight: 700; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    .card span { color: var(--muted); font-size: 14px; }
+    details {
+      margin: 14px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 12px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▶";
+      font-size: 11px;
+      margin-right: 10px;
+      transition: transform 0.15s ease;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+    details[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--accent-soft);
+    }
+    .details-body {
+      padding: 12px 14px;
+    }
+    .details-body > :first-child { margin-top: 0; }
+    .details-body > :last-child { margin-bottom: 0; }
+    .lesson-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .lesson-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .lesson-nav-btn.primary {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .lesson-nav-btn.disabled {
+      color: var(--muted);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .vp-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0 22px;
+    }
+    .vp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .vp-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .vp-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    .vp-stage-box {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .vp-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vp-captions {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .vp-scene-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .vp-analogy {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 3px;
+    }
+    [data-theme="light"] .vp-analogy {
+      color: #b45309;
+    }
+    .vp-caption-text {
+      font-size: 14.5px;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .vp-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-scrubber {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+    }
+    .vp-scene-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vp-dot {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vp-dot.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .vp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vp-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cv-picker {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 12px;
+      scrollbar-width: none;
+    }
+    .cv-picker::-webkit-scrollbar { display: none; }
+    .cv-chip {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-chip.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-player {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .cv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cv-num {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .cv-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      flex: 1 1 auto;
+    }
+    .cv-dur {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .cv-tagline {
+      margin: 6px 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .cv-canvas-box {
+      width: 100%;
+      aspect-ratio: 800 / 430;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cv-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cv-subbox {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cv-scene-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .cv-sub {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .cv-scenes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .cv-scene-pill {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cv-scene-pill.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cv-btn {
+      flex: 1 1 auto;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cv-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+  <script src="../../lesson-videos.js" defer></script>
+  <script src="../../component-videos.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">ProDMARC Prep Reader</div>
+      <button class="theme-btn" id="themeBtn" type="button">Light / Dark</button>
+    </div>
+    <nav><a href="../../index.html" class="nav-pill ">Home</a>
+<a href="../../watch/index.html" class="nav-pill ">12 Videos (Voice)</a>
+<a href="../../lessons/index.html" class="nav-pill active">Lessons</a>
+<a href="../../videos/index.html" class="nav-pill ">Diagrams</a>
+<a href="../../doc/qa/index.html" class="nav-pill">20 Q&amp;A</a>
+<a href="../../doc/labs/index.html" class="nav-pill">3 Labs</a>
+<a href="../../doc/cheatsheet/index.html" class="nav-pill">DNS Cheat-Sheet</a>
+<a href="../../doc/script/index.html" class="nav-pill">Audit Script</a>
+<a href="../../doc/mock/index.html" class="nav-pill">Mock + Rubric</a></nav>
+  </header>
+  <main><div data-lesson-video="lesson-06-forwarding-arc"></div><h1>Lesson 6: Email Forwarding, SRS &amp; ARC</h1>
+<blockquote><strong>Big Idea in 1 Line:</strong> Auto-forwarding changes the delivery truck (breaking SPF), so <strong>SRS</strong> and <strong>ARC</strong> help real forwarded emails survive DMARC!</blockquote>
+<hr>
+<h2>1. Why Auto-Forwarding Breaks SPF</h2>
+<p>Suppose <strong>Vendor</strong> (<code>vendor.com</code>) sends an invoice to <strong>Partner</strong> (<code>partner.in</code>). Partner has an auto-forward rule sending all mail to <strong>Nilay&#x27;s Gmail</strong>.</p>
+<pre data-lang="text"><code>[Vendor: IP 1.1.1.1] ---&gt; [Partner: IP 2.2.2.2] ---&gt; [Gmail Inbox]
+    (SPF PASS!)               (Auto-forwards!)       Sees IP 2.2.2.2!
+                                                     Is 2.2.2.2 in vendor.com&#x27;s SPF?
+                                                     NO -&gt; SPF FAIL!</code></pre>
+<ul><li>When the email hits Gmail, the delivery truck IP is now <strong>Partner&#x27;s IP (<code>2.2.2.2</code>)</strong>, NOT Vendor&#x27;s IP (<code>1.1.1.1</code>).</li><li>Partner&#x27;s IP is not on Vendor&#x27;s SPF guest list -&gt; <strong>SPF FAILS!</strong></li></ul>
+<hr>
+<h2>2. What Happens to DKIM &amp; DMARC?</h2>
+<ul><li><strong>Case A (Normal Auto-Forward):</strong> Partner didn&#x27;t edit the letter -&gt; the <strong>DKIM wax seal</strong> is still intact -&gt; <code>DKIM PASS</code> + aligned -&gt; <strong>DMARC still PASSES!</strong></li><li><strong>Case B (Mailing List / Gateway Footer):</strong> A mailing list adds <code>&quot;[Group]&quot;</code> to the Subject or adds an <code>&quot;Unsubscribe&quot;</code> footer at the bottom -&gt; <strong>DKIM body hash (<code>bh=</code>) breaks too!</strong></li><li>Now <strong>both SPF and DKIM fail</strong> -&gt; DMARC <code>p=reject</code> drops a completely real email!</li></ul>
+<hr>
+<h2>3. Two Fixes: <code>SRS</code> and <code>ARC</code></h2>
+<h3>Fix 1: <code>SRS</code> (Sender Rewriting Scheme)</h3>
+<ul><li><strong>Simple idea:</strong> Partner puts the letter inside a <strong>brand-new outer envelope</strong> with Partner&#x27;s own return address:</li><li>Before: <code>Return-Path: &lt;billing@vendor.com&gt;</code></li><li>After SRS: <code>Return-Path: &lt;SRS0=xyz=vendor.com=billing@partner.in&gt;</code></li><li>Now Gmail checks <code>partner.in</code>&#x27;s SPF for IP <code>2.2.2.2</code> -&gt; <strong>SPF PASS!</strong></li><li><em>(Limitation: <code>partner.in</code> still does NOT align with <code>From: vendor.com</code>, so DMARC still needs DKIM or ARC.)</em></li></ul>
+<h3>Fix 2: <code>ARC</code> (Authenticated Received Chain) — The Notary Stamp</h3>
+<ul><li><strong>Simple idea:</strong> Partner acts like a <strong>trusted notary</strong>. Before editing or forwarding the letter, Partner stamps a signed receipt: <em>&quot;Hey Gmail, when this arrived at my door, I verified Vendor&#x27;s SPF=PASS, DKIM=PASS, and DMARC=PASS!&quot;</em></li><li><strong>The 3 ARC Headers added:</strong></li><li><code>ARC-Authentication-Results</code> (<code>AAR</code>): Records what passed when it arrived (<code>spf=pass dkim=pass dmarc=pass</code>).</li><li><code>ARC-Message-Signature</code> (<code>AMS</code>): Snapshot seal of the message before forwarding.</li><li><code>ARC-Seal</code> (<code>AS</code>): Partner&#x27;s cryptographic seal linking all hops (<code>i=1</code>, <code>i=2</code>...).</li><li>Gmail sees <code>arc=pass</code> from a forwarder it trusts -&gt; <strong>rescues DMARC!</strong></li></ul>
+<hr>
+<h2>Watch / Search on YouTube</h2>
+<ul><li><code>&quot;Why Email Forwarding Breaks SPF&quot;</code></li><li><code>&quot;ARC Authenticated Received Chain Explained&quot;</code></li></ul>
+<h2>Quick Check (Tap to Reveal Answer)</h2>
+<p>A customer reports that legitimate emails forwarded through a university mailing list (<code>[Alumni]</code> added to Subject) are bouncing due to DMARC <code>p=reject</code>. Why did both SPF and DKIM fail?</p>
+<details><summary>Reveal Answer</summary><div class="details-body"><ol><li><strong>SPF failed</strong> because the mailing list forwarded the email from its own IP (not the original sender&#x27;s SPF list).  </li><li><strong>DKIM failed</strong> because adding <code>[Alumni]</code> to the Subject (and/or a footer) altered the signed headers/body.  </li></ol>
+<p><strong>ARC</strong> solves this by preserving the original <code>Authentication-Results</code> pass stamp across the mailing list hop.</p></div></details><div class="lesson-nav"><a class="lesson-nav-btn" href="../../lesson/lesson-05-dmarc/index.html">← Previous Lesson</a><a class="lesson-nav-btn" href="../../lessons/index.html">All Lessons</a><a class="lesson-nav-btn primary" href="../../lesson/lesson-07-bimi-mtasts-tlsrpt/index.html">Next Lesson →</a></div></main>
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('prep-theme');
+      if (saved) root.setAttribute('data-theme', saved);
+      document.getElementById('themeBtn').addEventListener('click', function() {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('prep-theme', next);
+      });
+    })();
+  </script>
+</body>
+</html>
