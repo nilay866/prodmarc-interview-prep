@@ -1,6 +1,20 @@
 # ProDMARC Cyber Security Consultant — 2-Round Mock Interview Script & Scoring Rubric
 
-**Format:** Two realistic F2F rounds matching Progist Solutions LLP's Thane interview structure (Technical Triage + Customer Success / Escalation).
+**Format:** Two realistic F2F rounds matching Progist Solutions LLP's Thane interview structure (Technical Triage + Customer Success / Escalation), aligned with `progist.net`.
+
+---
+
+## Quick Company & Suite Snapshot (`progist.net`)
+
+- **Company:** Progist Solutions LLP (founded May 2017, NASSCOM EMERGE 50 winner, 60+ security professionals, 750+ enterprise brands—banks, stock exchanges, insurers, regulators, conglomerates, IITs/IISc).
+- **ProDMARC Scale:** 150B+ emails monitored, 250M+ suspicious emails blocked, 11,000+ domains protected.
+- **ProDMARC 7-Stage Journey:** `01 Discover` → `02 Analyze` (`RUA`/`RUF`) → `03 Align` (SPF Flattening/Macros, Single-Click Diagnostics) → `04 Enforce` (`p=none` → `quarantine` → `reject`) → `05 Defend` (Geo-Analytics, Threat Alerts, **Record Change Timeline**) → `06 Reputation` (**DNSBL Monitoring & Sender Risk Score**) → `07 Extend` (**Dangling DNS**, **ASM Check**, **TLS-RPT**).
+- **Adjacent Progist Suite (Know How They Connect to ProDMARC):**
+  - **ProBIMI:** Converts logos to `SVG Tiny PS`, supports VMC procurement, hosts assets on Azure.
+  - **ProDISCOVER:** Detects lookalike/cousin domains across 14+ categories (typosquats, homoglyphs, bitsquats, combosquats, TLD swaps) with WHOIS + screenshots for takedown.
+  - **ProPATROL:** One-click Outlook/Gmail phishing reporting add-in + automated header/URL analysis + inbox-wide deletion.
+  - **ProPHISH / ProLMS / WarRoom / GRCAssist / ConsentNexus / CompAssist:** Phishing sims (email/SMS/WhatsApp/AI voice), awareness LMS, crisis tabletops, GRC, DPDP consent.
+- **Free Tools (`progist.net/free-tools`):** DMARC Lookup, BIMI Lookup, DKIM Lookup, SPF Lookup, DMARC Generator, Domain Health Lookup, Header Analyzer.
 
 ---
 
@@ -32,9 +46,14 @@
 
 ### Part C — Threat & Header Triage (8 mins)
 **Interviewer Prompt 4:**
-> "Why did a customer receive a CEO wire-transfer phishing email even with `p=reject`?"
+> "Why did a customer receive a CEO wire-transfer phishing email even with `p=reject` on ProDMARC?"
 
-- **Expected Answer:** Distinguish **direct domain spoofing** (stopped by `p=reject`) from **display-name spoofing** (`"CEO" <attacker@gmail.com>`) and **lookalike/cousin domains** (`companny.com`), where the attacker's own domain passes SPF/DKIM/DMARC. Mitigation: gateway impersonation rules, `Reply-To` checks, and ASM lookalike domain monitoring.
+- **Expected Answer:** Distinguish **direct domain spoofing** (stopped by ProDMARC at `p=reject`) from **display-name spoofing** (`"CEO" <attacker@gmail.com>`) and **lookalike/cousin domains** (`acrne.com`, homoglyphs, combosquats like `acme-login.com`), where the attacker's own domain passes DMARC. Mitigation: gateway impersonation rules, `Reply-To` checks, **ProDISCOVER** (14+ lookalike categories + takedown evidence), and **ProPATROL** (one-click reporting & inbox-wide removal).
+
+**Interviewer Prompt 5 (Progist-Specific):**
+> "How does ProDMARC handle a domain with 13 SPF lookups, and what else is in ProDMARC's Extend / Reputation modules?"
+
+- **Expected Answer:** In **Align**, ProDMARC compresses records via **SPF Flattening** or **SPF Macros** to drop lookups safely under 10 (e.g., `13 → 6`), plus offers **Single-Click Diagnostics** (send one test email to verify). In **Reputation**, **DNSBL Monitoring** catches blocklisted IPs before mail bounces; in **Extend**, **Dangling DNS** + **ASM Check** catch subdomain takeover risks and **TLS-RPT** flags broken/downgraded TLS sessions.
 
 ---
 
@@ -50,13 +69,14 @@
   3. **Root-Cause & Permanent Fix:** Identify the unaligned IP/vendor in `rua` (or SPF >10 lookup `PermError`), coordinate DNS TXT/CNAME fix on their DNS panel (watching for Cloudflare proxy / auto-append gotchas), verify via `dig`, then resume `p=quarantine` → `p=reject`.
 
 ### Scenario B — Executive / Non-Technical Stakeholder Briefing (8 mins)
-**Interviewer (Roleplaying Non-Technical CFO):**
-> "Why are we paying for BIMI, MTA-STS, and DMARC? Isn't our spam filter enough?"
+**Interviewer (Roleplaying Non-Technical CFO at an Indian Bank/Enterprise):**
+> "Why are we paying for ProDMARC, ProBIMI, and ProDISCOVER? Isn't our spam filter enough?"
 
 - **Expected Flow:**
-  - **No jargon:** Spam filters protect *inbound* mail to employees; DMARC protects *outbound* brand identity so scammers can't impersonate your domain to customers/vendors.
+  - **No jargon:** Spam filters protect *inbound* mail to employees; **ProDMARC** protects *outbound* brand identity so scammers can't impersonate your domain to customers/vendors (stopping fraud and protecting deliverability).
   - **MTA-STS + TLS-RPT:** Encrypts email in transit like HTTPS for email, preventing eavesdropping/downgrade.
-  - **BIMI:** Turns `p=reject` compliance into visible brand trust (verified logo in inbox).
+  - **ProBIMI:** Turns `p=reject` compliance into visible brand trust (verified SVG Tiny PS + VMC logo in inbox).
+  - **ProDISCOVER + ProPATROL:** Catches cousin/lookalike domains outside your own domain (which DMARC doesn't cover) and lets employees report suspicious emails in one click.
 
 ### Scenario C — Engineering / Product Escalation (7 mins)
 **Interviewer (ProDMARC Engineering Lead):**
