@@ -71,32 +71,34 @@ def main() -> None:
     # 1. Home page
     cards = [
         '<a class="card" href="/watch">'
-        "<strong>12 Bite-Sized Narrated Component Videos (Start Here!)</strong>"
-        "<span>1 short story-driven animated video with real voice narration for EVERY single component (Journey, Two Addresses, DNS, PTR, SPF, DKIM, DMARC, Reports, ARC, BIMI, MTA-STS, BEC/Dangling DNS).</span></a>",
+        "<strong>Step 1 · 12 Short Voice Videos (Start Here)</strong>"
+        "<span>40-second cartoon explainers with voiceover — 1 simple topic per video.</span></a>",
         '<a class="card" href="/lessons">'
-        "<strong>Lessons 1–9 (Beginner Email Security Course)</strong>"
-        "<span>Zero-background step-by-step lessons with animated video walkthroughs, analogies, ASCII diagrams, labeled snippets, and Reveal Answer check-ins.</span></a>",
+        "<strong>Step 2 · 9 Plain-English Lessons</strong>"
+        "<span>Short point-by-point lessons with diagrams and Tap-to-Reveal quizzes.</span></a>",
+        '<a class="card" href="/doc/qa">'
+        "<strong>Step 3 · 40 Simple Interview Q&amp;A</strong>"
+        "<span>Point-by-point answers for Email Security, Progist.net, your CV, and HR.</span></a>",
+        '<a class="card" href="/doc/mock">'
+        "<strong>Step 4 · 2-Round Mock Script + Rubric</strong>"
+        "<span>Step-by-step spoken answers for Round 1 (Tech) and Round 2 (CSM).</span></a>",
+        '<a class="card" href="/doc/labs">'
+        "<strong>Lab Practice · 3 Real Header &amp; DNS Tickets</strong>"
+        "<span>Simple Step-by-Step triage for bounces, spoofing, and Dangling DNS.</span></a>",
+        '<a class="card" href="/doc/cheatsheet">'
+        "<strong>Quick CLI Commands (dig &amp; openssl)</strong>"
+        "<span>Copy-ready commands + common DNS panel mistakes.</span></a>",
+        '<a class="card" href="/doc/script">'
+        "<strong>Audit Script (03-email-sec-audit.sh)</strong>"
+        "<span>Bash/Python script to audit SPF, DKIM, DMARC, MTA-STS &amp; CNAMEs.</span></a>",
         '<a class="card" href="/videos">'
-        "<strong>Diagram Theater (Lessons 1–9)</strong>"
-        "<span>Interactive protocol diagram walkthroughs for all 9 lessons.</span></a>",
+        "<strong>All 9 Lesson Diagrams</strong>"
+        "<span>Interactive protocol animations for Lessons 1–9.</span></a>",
     ]
-    descriptions = {
-        "qa": "40 crisp spoken answers aligned with progist.net, Nilay's CV (Postfix/OpenDKIM, non-SNAT VIPs, Kanishka, Wazuh), and HR/personal questions.",
-        "labs": "3 realistic raw email header + dig/openssl troubleshooting labs with root-cause and customer summary.",
-        "cheatsheet": "Quick-recall dig, openssl s_client, RBL check commands, and DNS panel gotchas.",
-        "script": "03-email-sec-audit.sh source code for SPF lookup counting, DKIM, DMARC, MTA-STS & dangling CNAMEs.",
-        "mock": "Round 1 (Technical) + Round 2 (CSM & Escalations) script with 1–5 scoring rubric.",
-    }
-    for slug, fname, label in serve.DOCUMENTS:
-        cards.append(
-            f'<a class="card" href="/doc/{slug}">'
-            f"<strong>{html.escape(label)} ({html.escape(fname)})</strong>"
-            f"<span>{html.escape(descriptions[slug])}</span></a>"
-        )
     home_body = (
-        "<h1>Nilay — ProDMARC Interview Prep</h1>"
-        "<p><strong>Target Role:</strong> Cyber Security Consultant – ProDMARC Support (Progist Solutions LLP)<br>"
-        "<strong>Interview:</strong> Tuesday 22nd at 11:30 AM (F2F) · 1st Floor, A Wing, Lodha iThink Techno Campus, Thane</p>"
+        "<h1>Nilay — ProDMARC Prep</h1>"
+        "<p><strong>Role:</strong> Cyber Security Consultant (ProDMARC Support)<br>"
+        "<strong>Interview:</strong> Tuesday 11:30 AM · Progist Solutions, Thane</p>"
         '<div class="card-grid">' + "\n".join(cards) + "</div>"
     )
     write_html("index.html", serve.render_page("Home", "home", home_body), depth=0)

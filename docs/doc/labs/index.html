@@ -110,8 +110,10 @@
     }
     h3 { font-size: 1.05rem; margin: 20px 0 8px; }
     p { margin: 10px 0; }
-    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
-    li { margin: 6px 0; }
+    ul, ol { padding-left: 20px; margin: 8px 0 14px; }
+    li { margin: 8px 0; line-height: 1.58; }
+    li strong { color: #f8fafc; }
+    [data-theme="light"] li strong { color: #0f172a; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.88em;
@@ -544,116 +546,81 @@
 <a href="../../doc/script/index.html" class="nav-pill">Audit Script</a>
 <a href="../../doc/mock/index.html" class="nav-pill">Mock + Rubric</a></nav>
   </header>
-  <main><h1>ProDMARC Support — 3 Email Header &amp; DNS Troubleshooting Labs</h1>
-<p>Use these three labs to practice live F2F whiteboard/screen-share triage. Each lab includes realistic raw headers, the exact <code>dig</code> / <code>openssl</code> checks to run, root-cause diagnosis, and the 3-bullet customer communication summary.</p>
+  <main><h1>3 Email Header &amp; DNS Troubleshooting Labs (Point-by-Point)</h1>
+<p>Practice these 3 real support tickets step by step: <strong>Read Headers → Run <code>dig</code>/<code>openssl</code> → Find Root Cause → Fix</strong>.</p>
 <hr>
-<h2>Lab 1: Legitimate Billing/Alert Relay Failing DMARC (<code>SPF PermError</code> + <code>DKIM body hash mismatch</code>)</h2>
-<h3>Scenario</h3>
-<p>An enterprise customer (<code>acme-fin.in</code>) moved to <code>p=quarantine; pct=100</code> yesterday. Today, automated invoice and alert emails sent through their new cloud billing/ticketing relay are landing in Spam or bouncing.</p>
-<h3>Raw Email Headers (Snippet)</h3>
+<h2>Lab 1: Invoices Failing DMARC (<code>SPF PermError</code> + <code>DKIM Body Hash Fail</code>)</h2>
+<h3>Problem</h3>
+<ul><li>Client <code>acme-fin.in</code> moved to <strong><code>p=quarantine; pct=100</code></strong> yesterday.</li><li>Today, automated invoices from their billing relay are going to <strong>Spam</strong>.</li></ul>
+<h3>Key Header Clues</h3>
 <pre data-lang="text"><code>Authentication-Results: mx.google.com;
-       dkim=neutral (body hash did not verify) header.i=@acme-fin.in header.s=dkim2026 header.b=k9Lm2QpA;
-       spf=permerror (google.com: domain of bounces@billing.acme-fin.in uses mechanism not recognized or too many DNS lookups) smtp.mailfrom=bounces@billing.acme-fin.in;
-       dmarc=fail (p=QUARANTINE sp=QUARANTINE dis=QUARANTINE) header.from=acme-fin.in
-Received: from gw-out02.sec-gateway.local (gw-out02.sec-gateway.in [203.0.113.45])
-        by mx.google.com with ESMTPS id x14-20020a170902...
-        for &lt;ap-team@clientcorp.com&gt;; Tue, 22 Dec 2026 09:14:22 +0530
-Received: from relay-01.acme-fin.in (10.20.4.18)
-        by gw-out02.sec-gateway.in (Postfix) with ESMTPS id 8F3A120041;
-        Tue, 22 Dec 2026 09:14:19 +0530
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=acme-fin.in; s=dkim2026;
-        t=1797911059; bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=;
-        h=From:To:Subject:Date; b=k9Lm2QpA...
+  dkim=neutral (body hash did not verify) header.i=@acme-fin.in header.s=dkim2026;
+  spf=permerror (too many DNS lookups) smtp.mailfrom=bounces@billing.acme-fin.in;
+  dmarc=fail (p=QUARANTINE) header.from=acme-fin.in
+Received: from gw-out02.sec-gateway.in [203.0.113.45] by mx.google.com ...
+Received: from relay-01.acme-fin.in (10.20.4.18) by gw-out02.sec-gateway.in ...
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=acme-fin.in; s=dkim2026; ...
 From: &quot;Acme Billing&quot; &lt;billing@acme-fin.in&gt;
-Return-Path: &lt;bounces@billing.acme-fin.in&gt;
-Subject: Invoice #INV-88412 Due</code></pre>
-<h3>Triage Commands (<code>dig</code> &amp; <code>openssl</code>)</h3>
-<pre data-lang="bash"><code># 1. Check DMARC record
+Return-Path: &lt;bounces@billing.acme-fin.in&gt;</code></pre>
+<h3>Terminal Checks</h3>
+<pre data-lang="bash"><code># 1. Check DMARC &amp; SPF
 dig +short TXT _dmarc.acme-fin.in
-
-# 2. Check SPF on the Return-Path subdomain (and trace nested includes!)
 dig +short TXT billing.acme-fin.in
-# Suppose it returns:
-# &quot;v=spf1 include:_spf.google.com include:spf.protection.outlook.com include:servers.mcsv.net include:sendgrid.net include:amazonses.com include:mailgun.org mx ~all&quot;
-# -&gt; google(3-4) + outlook(2) + mcsv(1+) + sendgrid(1) + amazonses(1) + mailgun(1) + mx(1) = &gt;10 lookups!
 
-# 3. Verify DKIM selector public key
+# 2. Check DKIM key &amp; outbound server PTR/TLS
 dig +short TXT dkim2026._domainkey.acme-fin.in
-
-# 4. Check if outbound gateway gw-out02 has valid PTR/FCrDNS &amp; TLS
 dig +short -x 203.0.113.45
 openssl s_client -starttls smtp -connect gw-out02.sec-gateway.in:25 -servername gw-out02.sec-gateway.in &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -subject -dates</code></pre>
-<h3>Root Cause Analysis</h3>
-<ol><li><strong>SPF <code>PermError</code>:</strong> <code>billing.acme-fin.in</code> has 6 <code>include:</code> mechanisms plus <code>mx</code>, totaling <strong>&gt;10 DNS lookups</strong> (RFC 7208 limit). Even though <code>billing.acme-fin.in</code> aligns with <code>acme-fin.in</code> in relaxed mode (<code>aspf=r</code>), <code>PermError</code> counts as SPF fail.</li><li><strong>DKIM <code>body hash did not verify</code>:</strong> The relay (<code>relay-01</code>) signed with <code>c=relaxed/simple</code>, and the downstream security gateway (<code>gw-out02.sec-gateway.in</code>) appended a legal disclaimer/footer or re-encoded MIME boundaries in transit—invalidating <code>bh=</code>.</li><li><strong>DMARC Fail:</strong> Neither SPF nor DKIM passed, so DMARC enforced <code>p=quarantine</code>.</li></ol>
-<h3>Remediation &amp; Customer Summary</h3>
-<ul><li><strong>Immediate Mitigation (Restore Delivery):</strong> Drop <code>pct=100</code> to <code>p=none</code> temporarily if business-critical invoices are blocked, OR fix the two root causes immediately.</li><li><strong>Fix 1 (SPF):</strong> Remove unused <code>include:</code>s from <code>billing.acme-fin.in</code> (e.g., Mailchimp/Mailgun aren&#x27;t used for billing) or isolate billing to its own minimal SPF (<code>ip4:203.0.113.45</code> = 0 lookups).</li><li><strong>Fix 2 (DKIM):</strong> Move DKIM signing (<code>OpenDKIM</code> RSA-256) to the <em>final</em> outbound hop (<code>gw-out02</code>) <strong>after</strong> any disclaimer/footer modification, and switch canonicalization to <code>c=relaxed/relaxed</code>.</li><li><strong>Bonus VIP/NAT Check (Nilay tie-in):</strong> Confirm <code>gw-out02</code> isn&#x27;t behind a misconfigured SNAT rule that changes its egress IP away from <code>203.0.113.45</code>.</li></ul>
+<h3>Root Cause (3 Points)</h3>
+<ol><li><strong>SPF <code>PermError</code>:</strong> <code>billing.acme-fin.in</code> has too many <code>include:</code> records (<strong>&gt;10 DNS lookups</strong>).</li><li><strong>DKIM <code>bh=</code> mismatch:</strong> <code>relay-01</code> signed with <code>c=relaxed/simple</code>, then <code>gw-out02</code> added a legal footer—changing the body!</li><li><strong>DMARC Fail:</strong> Both SPF and DKIM failed, triggering <code>p=quarantine</code>.</li></ol>
+<h3>How to Fix (Step by Step)</h3>
+<ol><li><strong>Restore mail fast (if needed):</strong> Temporarily set DMARC back to <code>p=none</code> while fixing.</li><li><strong>Fix SPF:</strong> Remove unused <code>include:</code>s, isolate billing to <code>ip4:203.0.113.45</code> (0 lookups), or use <strong>ProDMARC SPF Flattening</strong>.</li><li><strong>Fix DKIM:</strong> Sign on the <strong>final</strong> hop (<code>gw-out02</code>) <em>after</em> adding footers, and use <strong><code>c=relaxed/relaxed</code></strong>.</li><li><strong>VIP/NAT Check:</strong> Confirm no SNAT rule hides <code>203.0.113.45</code>.</li></ol>
 <hr>
-<h2>Lab 2: BEC / Display-Name Impersonation + Forwarded Mail (<code>ARC</code> vs Spoof)</h2>
-<h3>Scenario</h3>
-<p>A customer&#x27;s CFO reports two suspicious emails:</p>
-<ul><li><strong>Email A</strong> looks like it&#x27;s from the CEO (<code>&quot;Rajesh Mehta&quot; &lt;ceo@acme-fin.in&gt;</code>) asking for an urgent wire transfer, even though <code>acme-fin.in</code> has <code>p=none</code>.</li><li><strong>Email B</strong> is a legitimate vendor email that was auto-forwarded from a partner&#x27;s mailbox (<code>partner.co.in</code>) and shows <code>spf=fail</code>, <code>dkim=pass</code>, <code>dmarc=pass</code>.</li></ul>
-<h3>Raw Email Headers — Email A (Direct Spoof + <code>Reply-To</code> Mismatch)</h3>
-<pre data-lang="text"><code>Authentication-Results: outlook.com;
-       spf=fail (sender IP is 185.220.101.44) smtp.mailfrom=ceo@acme-fin.in;
-       dkim=none (message not signed);
-       dmarc=fail action=none header.from=acme-fin.in
-Received: from mail-ru-44.unknownhost.ru ([185.220.101.44])
-        by outlook.com with ESMTP; Tue, 22 Dec 2026 08:40:11 +0530
+<h2>Lab 2: CEO Phish Under <code>p=none</code> vs Valid Forwarded Mail (<code>ARC</code>)</h2>
+<h3>Problem</h3>
+<ul><li><strong>Email A:</strong> Fake CEO email (<code>ceo@acme-fin.in</code>) reached the CFO&#x27;s inbox asking for a wire transfer.</li><li><strong>Email B:</strong> Real vendor email auto-forwarded by <code>partner.co.in</code> shows <code>spf=softfail</code>—did it deliver?</li></ul>
+<h3>Key Header Clues</h3>
+<pre data-lang="text"><code>--- EMAIL A (SPOOF + BEC) ---
+Authentication-Results: outlook.com;
+  spf=fail (sender IP is 185.220.101.44); dkim=none; dmarc=fail action=none
+Received: from mail-ru-44.unknownhost.ru ([185.220.101.44]) by outlook.com ...
 From: &quot;Rajesh Mehta&quot; &lt;ceo@acme-fin.in&gt;
-Reply-To: &quot;Rajesh Mehta&quot; &lt;rajesh.mehta.exec@gmail.com&gt;
-Return-Path: &lt;ceo@acme-fin.in&gt;
-Message-ID: &lt;9928174@unknownhost.ru&gt;</code></pre>
-<h3>Raw Email Headers — Email B (Legitimate Forwarded Mail with ARC)</h3>
-<pre data-lang="text"><code>Authentication-Results: mx.google.com;
-       arc=pass (i=1 spf=pass spfdomain=vendor.com dkim=pass dkdomain=vendor.com dmarc=pass fromdomain=vendor.com);
-       dkim=pass header.i=@vendor.com header.s=v1;
-       spf=softfail (google.com: domain of billing@vendor.com does not designate 198.51.100.77 as permitted sender) smtp.mailfrom=billing@vendor.com;
-       dmarc=pass (p=REJECT sp=REJECT) header.from=vendor.com
-ARC-Authentication-Results: i=1; mx.partner.co.in; dkim=pass header.i=@vendor.com; spf=pass smtp.mailfrom=billing@vendor.com; dmarc=pass
-Received: from mx.partner.co.in ([198.51.100.77]) by mx.google.com ...</code></pre>
-<h3>Triage Commands (<code>dig</code>)</h3>
-<pre data-lang="bash"><code># Check customer&#x27;s current DMARC policy
-dig +short TXT _dmarc.acme-fin.in
-# Returns: &quot;v=DMARC1; p=none; rua=mailto:dmarc@prodmarc.in&quot;
+Reply-To: &quot;Rajesh Mehta&quot; &lt;rajesh.mehta.exec@gmail.com&gt;   &lt;-- TRAP!
+Message-ID: &lt;9928174@unknownhost.ru&gt;
 
-# Check if attacker IP 185.220.101.44 has PTR or is on Spamhaus
+--- EMAIL B (FORWARDED + ARC) ---
+Authentication-Results: mx.google.com;
+  arc=pass (i=1 spf=pass dkim=pass dmarc=pass);
+  dkim=pass header.i=@vendor.com; spf=softfail; dmarc=pass (p=REJECT)</code></pre>
+<h3>Terminal Checks</h3>
+<pre data-lang="bash"><code>dig +short TXT _dmarc.acme-fin.in
 dig +short -x 185.220.101.44
 dig +short 44.101.220.185.zen.spamhaus.org</code></pre>
-<h3>Root Cause Analysis</h3>
-<ol><li><strong>Email A (Direct Spoofing + BEC):</strong> <code>185.220.101.44</code> is unauthorized (<code>spf=fail</code>, <code>dkim=none</code>). DMARC <strong>did</strong> detect <code>dmarc=fail</code>, but because the customer is still on <strong><code>p=none</code></strong>, <code>action=none</code> delivered it straight to the CFO&#x27;s inbox! Notice also the <code>Reply-To: @gmail.com</code> BEC lure.</li><li><strong>Email B (Forwarding + ARC):</strong> <code>mx.partner.co.in</code> (<code>198.51.100.77</code>) forwarded the message without SRS, breaking SPF (<code>softfail</code>). However, <code>dkim=pass</code> stayed intact and aligned with <code>vendor.com</code>, AND <code>ARC</code> (<code>arc=pass</code>) preserved the original pass verdict—so <code>dmarc=pass</code> succeeded even under <code>p=REJECT</code>.</li></ol>
-<h3>Remediation &amp; Customer Summary</h3>
-<ul><li><strong>Immediate Action on Email A:</strong> Block <code>185.220.101.44</code> / <code>unknownhost.ru</code> at the email gateway, alert SOC/end-users about the <code>Reply-To</code> Gmail BEC attempt, and accelerate the ProDMARC enforcement roadmap from <code>p=none</code> → <code>p=quarantine</code> → <code>p=reject</code> (once <code>rua</code> confirms 100% legitimate alignment).</li><li><strong>Also warn the CFO:</strong> DMARC <code>p=reject</code> stops direct <code>acme-fin.in</code> spoofing, <strong>not</strong> display-name spoofing (<code>&quot;Rajesh Mehta&quot; &lt;attacker@gmail.com&gt;</code>) or lookalike domains (<code>acme-f1n.in</code>)—those require gateway anti-impersonation policies and ASM lookalike monitoring.</li></ul>
+<h3>Root Cause (2 Points)</h3>
+<ol><li><strong>Email A:</strong> <code>dmarc=fail</code> happened, <strong>but</strong> policy is still <strong><code>p=none</code></strong> (<code>action=none</code>), so Outlook delivered the spoof! Plus <code>Reply-To:</code> points to Gmail.</li><li><strong>Email B:</strong> Partner forwarded without SRS (breaking SPF), <strong>but</strong> DKIM stayed intact and <strong><code>arc=pass</code></strong> preserved prior trust—so DMARC <strong>passed</strong>.</li></ol>
+<h3>How to Fix (Step by Step)</h3>
+<ol><li><strong>Block Email A now:</strong> Block IP <code>185.220.101.44</code> / <code>unknownhost.ru</code> at the email gateway.</li><li><strong>Move to Enforcement:</strong> Complete ProDMARC <code>rua</code> audit and move <code>acme-fin.in</code> from <code>p=none</code> → <code>p=quarantine</code> → <code>p=reject</code>.</li><li><strong>Cover what DMARC misses:</strong> Warn CFO about display-name BEC (<code>@gmail.com</code>) and lookalikes; add gateway <code>Reply-To</code> rules + <strong>ProDISCOVER</strong> + <strong>ProPATROL</strong>.</li></ol>
 <hr>
-<h2>Lab 3: MTA-STS Failure, Missing TLS-RPT &amp; Dangling DNS (<code>NXDOMAIN</code> CNAME)</h2>
-<h3>Scenario</h3>
-<p>A banking client (<code>finbank.co.in</code>) failed a quarterly security/ASM audit with two findings:</p>
-<ol><li>&quot;MTA-STS is configured in DNS, but enforcing TLS fails for external senders, and no TLS failure reports are arriving.&quot;</li><li>&quot;High-risk Dangling DNS record detected on <code>promo.finbank.co.in</code>.&quot;</li></ol>
-<h3>Triage Commands (<code>dig</code>, <code>curl</code>, <code>openssl</code>)</h3>
-<pre data-lang="bash"><code># 1. Check MTA-STS DNS record
+<h2>Lab 3: Broken MTA-STS, Missing TLS-RPT &amp; Dangling DNS (<code>NXDOMAIN</code>)</h2>
+<h3>Problem</h3>
+<ul><li>Bank client <code>finbank.co.in</code> failed an audit:</li><li><strong>MTA-STS</strong> fails TLS checks and sends <strong>no failure reports</strong>.</li><li>High-risk <strong>Dangling DNS</strong> alert on <code>promo.finbank.co.in</code>.</li></ul>
+<h3>Terminal Checks</h3>
+<pre data-lang="bash"><code># 1. Check MTA-STS &amp; TLS-RPT DNS
 dig +short TXT _mta-sts.finbank.co.in
-# Expected: &quot;v=STSv1; id=2026122201;&quot;
-
-# 2. Check TLS-RPT DNS record
 dig +short TXT _smtp._tls.finbank.co.in
-# Returns: (empty! Missing!)
 
-# 3. Fetch MTA-STS policy file &amp; inspect TLS certificate on mta-sts.finbank.co.in:443
+# 2. Check HTTPS policy &amp; TLS certificates
 curl -i --max-time 5 https://mta-sts.finbank.co.in/.well-known/mta-sts.txt
 openssl s_client -connect mta-sts.finbank.co.in:443 -servername mta-sts.finbank.co.in &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -subject -ext subjectAltName -dates
-
-# 4. Check MX servers for STARTTLS + valid public cert
-dig +short MX finbank.co.in
 openssl s_client -starttls smtp -connect mail1.finbank.co.in:25 -servername mail1.finbank.co.in &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -issuer -subject -dates
 
-# 5. Check Dangling CNAME on promo.finbank.co.in
+# 3. Check Dangling CNAME
 dig promo.finbank.co.in CNAME +noall +answer +comments
-# Suppose output shows:
-# ;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 44120
-# promo.finbank.co.in.  300  IN  CNAME  finbank-promo-2025.azurewebsites.net.</code></pre>
-<h3>Root Cause Analysis</h3>
-<ol><li><strong>MTA-STS TLS Failure:</strong> <code>openssl s_client</code> reveals <code>mta-sts.finbank.co.in:443</code> is serving an expired cert or a cert whose SAN only covers <code>*.cdn-provider.com</code> (missing <code>mta-sts.finbank.co.in</code>), OR <code>mail1.finbank.co.in:25</code> is using an internal Root CA / self-signed cert instead of a publicly trusted CA.</li><li><strong>No TLS Failure Reports:</strong> <code>_smtp._tls.finbank.co.in</code> TXT record (<code>v=TLSRPTv1; rua=mailto:tlsrpt@prodmarc.in</code>) was never published.</li><li><strong>Dangling DNS (ASM Finding):</strong> <code>promo.finbank.co.in</code> still has a <code>CNAME</code> pointing to <code>finbank-promo-2025.azurewebsites.net</code>, which returns <code>NXDOMAIN</code> because the Azure App Service was deleted. An attacker can re-register <code>finbank-promo-2025.azurewebsites.net</code> and host credential-harvesting pages under <code>promo.finbank.co.in</code>.</li></ol>
-<h3>Remediation &amp; Customer Summary</h3>
-<ol><li><strong>Dangling DNS (Urgent):</strong> Delete the orphaned <code>CNAME</code> for <code>promo.finbank.co.in</code> immediately in the DNS panel.</li><li><strong>TLS-RPT:</strong> Publish <code>_smtp._tls.finbank.co.in</code> TXT: <code>v=TLSRPTv1; rua=mailto:tlsrpt@prodmarc.in</code>.</li><li><strong>MTA-STS:</strong> Keep <code>mode: testing</code> in <code>/.well-known/mta-sts.txt</code>, fix the TLS certificate SAN/chain on <code>mta-sts.finbank.co.in</code> (and public CA cert on MX), verify with <code>openssl s_client</code>, monitor TLS-RPT JSON reports for 7–14 days, then switch <code>mode: enforce</code> and bump the <code>_mta-sts</code> <code>id=</code> timestamp.</li></ol></main>
+# Output: status: NXDOMAIN -&gt; promo.finbank.co.in CNAME finbank-promo-2025.azurewebsites.net</code></pre>
+<h3>Root Cause (3 Points)</h3>
+<ol><li><strong>MTA-STS Cert Fail:</strong> <code>mta-sts.finbank.co.in</code> or <code>mail1.finbank.co.in</code> has an expired cert, wrong SAN, or an <strong>internal Root CA</strong> cert (untrusted publicly).</li><li><strong>No TLS Reports:</strong> <code>_smtp._tls.finbank.co.in</code> TXT record is missing.</li><li><strong>Dangling DNS (Takeover Risk):</strong> <code>promo.finbank.co.in</code> points to a deleted Azure app returning <strong><code>NXDOMAIN</code></strong>—an attacker can claim that Azure name and hijack the subdomain!</li></ol>
+<h3>How to Fix (Step by Step)</h3>
+<ol><li><strong>Urgent (Dangling DNS):</strong> Delete the <code>promo.finbank.co.in</code> <code>CNAME</code> record in DNS immediately.</li><li><strong>Add TLS-RPT:</strong> Publish <code>_smtp._tls.finbank.co.in</code> TXT: <code>v=TLSRPTv1; rua=mailto:tlsrpt@prodmarc.in</code>.</li><li><strong>Fix MTA-STS Safely:</strong> Install a valid public CA cert with matching SANs, test with <code>mode: testing</code> + TLS-RPT for 7–14 days, then switch to <code>mode: enforce</code> and bump <code>id=</code>.</li></ol></main>
   <script>
     (function() {
       const root = document.documentElement;
