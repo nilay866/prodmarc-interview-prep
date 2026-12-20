@@ -81,7 +81,7 @@ def main() -> None:
         "<span>Interactive protocol diagram walkthroughs for all 9 lessons.</span></a>",
     ]
     descriptions = {
-        "qa": "25 crisp 30-second spoken answers aligned with progist.net (ProDMARC 7-stage flow, ProBIMI, ProDISCOVER, ProPATROL, SPF/DKIM/DMARC/ASM & escalations).",
+        "qa": "40 crisp spoken answers aligned with progist.net, Nilay's CV (Postfix/OpenDKIM, non-SNAT VIPs, Kanishka, Wazuh), and HR/personal questions.",
         "labs": "3 realistic raw email header + dig/openssl troubleshooting labs with root-cause and customer summary.",
         "cheatsheet": "Quick-recall dig, openssl s_client, RBL check commands, and DNS panel gotchas.",
         "script": "03-email-sec-audit.sh source code for SPF lookup counting, DKIM, DMARC, MTA-STS & dangling CNAMEs.",

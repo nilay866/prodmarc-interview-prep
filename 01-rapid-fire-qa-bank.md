@@ -1,7 +1,7 @@
-# ProDMARC Cyber Security Consultant — 20-Question Rapid-Fire Q&A Bank
+# ProDMARC Cyber Security Consultant — 40-Question Rapid-Fire Q&A Bank
 
 **Target Role:** Cyber Security Consultant – ProDMARC Support (Progist Solutions LLP, Thane)  
-**Format:** 30-second spoken answers (~65–85 words each). Crisp, empirical, grounded in Nilay's real Postfix/OpenDKIM, non-SNAT FortiGate VIP, SEPM/Wazuh runbook, and enterprise support experience.
+**Format:** 30–45 second spoken answers. Crisp, empirical, grounded in Nilay's real Postfix/OpenDKIM, non-SNAT FortiGate VIP, SEPM/Wazuh runbook, banking support, and `progist.net` product experience.
 
 ---
 
@@ -97,3 +97,59 @@
 
 ### Q25. Why are Indian BFSI clients (banks, exchanges, insurers) especially sensitive during DMARC onboarding?
 > **30s Answer:** "From supporting banking environments at Kanishka Software and auditing compliance at Integrated Infosec, I know BFSI clients send high-volume transactional OTPs, statements, and trade alerts across multiple third-party gateways—so any false-positive drop hits customer trust and regulatory SLAs immediately. That's why we strictly inventory every source in ProDMARC's **Discover/Analyze** stage under `p=none`, keep **DNSBL Reputation** clean, and ramp `pct=` carefully before `p=reject`."
+
+---
+
+## 6. Basic CV & Experience Deep-Dive Questions (Q26–Q33)
+
+### Q26. Walk me through your resume / Tell me about yourself.
+> **45s Answer:** "I completed my Diploma in Computer Engineering from SIOT Kharghar and my B.E. in Computer Engineering from CSMIT Panvel (7.75 CGPA), and I'm currently on the M.Tech CSE (Cybersecurity) track. I started in IT & Platform Support at Cinépolis India handling Active Directory, DNS, DHCP, and edge firewalls, then moved to Kanishka Software supporting enterprise and banking clients like JPMorgan Chase, General Mills, and SBI under strict SLAs. Since May 2026, I've been at Integrated Infosec India—first as Intern, then Cyber Security Analyst—running Wazuh/OpenSearch SIEM, VAPT validations, FortiGate/SD-WAN networks, and a Dockerized Postfix + OpenDKIM (RSA-256) email relay behind non-SNAT FortiGate VIPs. Now I want to bring that hands-on SMTP, DNS, and client-support background into Progist's ProDMARC team."
+
+### Q27. Tell me about the Dockerized Postfix + OpenDKIM relay you built on your CV.
+> **30s Answer:** "At Integrated Infosec, we had 4 distributed client Wazuh SIEMs and an internal LibreNMS cluster monitoring 54 WAN links. I consolidated their outbound alerting into a centralized Dockerized Postfix + OpenDKIM relay signing with RSA-256 (`rsa-sha256`), feeding automated tickets into Frappe Helpdesk. Putting it behind **non-SNAT FortiGate VIPs** preserved real source IPs for relay ACLs and logs—which directly taught me how relays, DKIM keys, and NAT/VIP rules affect mail authentication."
+
+### Q28. How did your experience at Kanishka Software prepare you for ProDMARC Customer Success?
+> **30s Answer:** "At Kanishka Software, I handled tier-1 delivery, patching, and workstation security baseline checks for enterprise and banking clients including JPMorgan Chase, General Mills, and SBI. I triaged application, OS, and connectivity incidents under tight SLAs using Event Viewer and system logs, documented clean incident-resolution reports, and escalated verified defects to engineering—which is the exact support discipline needed for ProDMARC's BFSI clientele."
+
+### Q29. Your CV mentions internal Root CAs, Squid SSL-Bump, Caddy, and Trend Micro DLP. How does that apply to ProDMARC?
+> **30s Answer:** "Configuring internal Root CAs and debugging TLS interception with Squid SSL-Bump and Caddy gave me practical muscle memory with X.509 certificate chains, SANs, and trust stores. In email security, that translates directly to diagnosing SMTP `STARTTLS` and **MTA-STS** failures with `openssl s_client`—for example, catching when an admin accidentally puts an internal Root CA cert, expired cert, or mismatched SAN on an external MX or `mta-sts` web server."
+
+### Q30. You validated client VAPT reports and authored a SEPM 14.3 IP migration runbook (200+ endpoints). Why is that relevant here?
+> **30s Answer:** "Both taught me structured risk reduction without breaking production. In VAPT validation, I verified exposed ports and misconfigurations against live firewalls—just like verifying **Dangling DNS** and **ASM** findings in ProDMARC. And writing a zero-downtime migration runbook for 200+ SEPM endpoints mirrors moving an enterprise safely through DMARC's stages (`p=none` → `quarantine` → `reject`) with pre-checks and rollback steps."
+
+### Q31. What did you learn from Wazuh/OpenSearch tuning and your Wazuh SOC Copilot project?
+> **30s Answer:** "In production, I tuned OpenSearch (4 GB → 8 GB heap, 3 → 1 shard/day across 631 shards) and wrote custom XML noise-suppression rules so real threats stood out from alert noise—very similar to isolating true spoofing from unaligned SaaS senders in DMARC `rua` reports. On the automation side, building my Python 3.12/FastAPI Wazuh SOC Copilot (`pytest`-tested) sharpened my scripting and API troubleshooting skills."
+
+### Q32. How does your Active Directory DNS & FortiGate networking background help when troubleshooting customer DNS issues?
+> **30s Answer:** "At Cinépolis and Integrated Infosec, I administered Windows Server AD DNS/DHCP, VLANs, and multi-site routing. One common enterprise trap I spot immediately is **split-horizon DNS**: a customer updates SPF or `_dmarc` on their *internal* Active Directory DNS instead of their *public* authoritative DNS (like Cloudflare/GoDaddy/Route 53), then wonders why Gmail still fails. Knowing both internal and public DNS saves huge triage time."
+
+### Q33. Why move from a broad Cyber Security Analyst / Network role into ProDMARC Support?
+> **30s Answer:** "While I've enjoyed networking, SIEM, and endpoints, I want to go deep in one high-impact product domain where technical triage directly protects enterprise brands. Email spoofing and BEC remain the #1 initial attack vector, and Progist is India's leader in this space. My Postfix, OpenDKIM, DNS, TLS, and banking support background makes ProDMARC a natural fit where I can contribute from week one."
+
+---
+
+## 7. Personal, Behavioral & HR Questions (Q34–Q40)
+
+### Q34. Why Progist Solutions LLP?
+> **30s Answer:** "Progist is built by security practitioners, has scaled since 2017 to protect 750+ enterprise brands including top Indian banks and exchanges, and offers a complete email and brand security ecosystem—ProDMARC, ProBIMI, ProDISCOVER, and ProPATROL. Plus, being based in Navi Mumbai makes Thane ideal for an on-site General Day Shift role where I can learn fast from senior engineers."
+
+### Q35. Why did you have multiple short stints in 2025–2026 (Cinépolis, Kanishka, Integrated Infosec)?
+> **30s Answer:** "My progression was intentional toward core cybersecurity. At Cinépolis (Apr–Aug 2025), I gained foundational IT, AD, and firewall support experience right as I finished my B.E. in June 2025. At Kanishka Software (Feb–May 2026), I stepped up to banking-grade enterprise support under SLA. Then in May 2026, I got the opportunity to pivot directly into cybersecurity at Integrated Infosec—starting as an Intern and converting to full-time Cyber Security Analyst in August. Now I'm looking for a long-term product-company home at Progist."
+
+### Q36. You're on an M.Tech CSE (Cybersecurity) track—will academics conflict with a full-time General Day Shift?
+> **30s Answer:** "Not at all. My M.Tech track is structured so coursework and study happen outside office hours/weekends without impacting weekday General Day Shift availability or customer SLAs. In fact, it keeps my fundamentals sharp while I apply real-world email security at work."
+
+### Q37. What are your biggest strengths and one area you're actively improving?
+> **30s Answer:** "My biggest strength is structured root-cause troubleshooting across Linux, DNS, firewalls, and logs—combined with writing clear SOPs and MIS reports. One area I actively worked on early in my career was slowing down to translate technical findings for non-technical clients; through my Kanishka client calls and automated executive MIS decks at Integrated Infosec, I've trained myself to lead with business impact and simple analogies first."
+
+### Q38. Tell me about a time you handled a high-pressure escalation or tight SLA.
+> **30s Answer:** "At Kanishka Software, while supporting enterprise/banking workstations, a connectivity and application failure threatened SLA breach. Instead of guessing, I immediately acknowledged the user's deadline, pulled Event Viewer and system logs to isolate the exact failing dependency, restored service with a verified workaround, and documented a repeatable resolution note so future tickets took minutes instead of hours."
+
+### Q39. Are you comfortable with Thane WFO (General Day Shift), and what are your compensation expectations?
+> **30s Answer:** "Yes—I live in Navi Mumbai/Panvel, so commuting to Lodha iThink Techno Campus in Thane for a General Day Shift is very convenient and sustainable long-term. For compensation, I'm open and aligned with Progist's standard range for a Cyber Security Consultant with hands-on Linux/Postfix/SOC and banking support experience."
+
+### Q40. Do you have any questions for us? (Pick 2 at the End!)
+> **Smart Questions to Ask the Panel:**
+> 1. *"When onboarding a large BFSI client with dozens of third-party senders onto ProDMARC, what's the trickiest alignment or DNS hurdle your Consultants run into most often?"*
+> 2. *"How closely do ProDMARC Support Consultants collaborate with Engineering on ProDISCOVER, Dangling DNS, or product enhancement feedback?"*
+> 3. *"What separates a good Consultant from a standout one in the first 90 days on this team?"*
