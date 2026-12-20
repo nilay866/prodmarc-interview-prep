@@ -24,36 +24,43 @@
 **Interviewer Prompt 1:**
 > "I see on your CV you built a Dockerized Postfix + OpenDKIM relay behind non-SNAT FortiGate VIPs at Integrated Infosec. Walk me through that architecture and why non-SNAT mattered."
 
-- **What Good Looks Like (Nilay's Target Answer):**
-  - Explain the consolidation of 4 distributed Wazuh SIEMs and LibreNMS (54 WAN links) into a centralized Postfix + OpenDKIM (RSA-256) relay feeding Frappe Helpdesk.
-  - Explain **non-SNAT FortiGate VIPs**: preserving the original source IP instead of translating it to the firewall's internal interface IP, which is critical for accurate relay ACLs, audit trails, and SPF/header diagnostics.
-- **Follow-Up Probe:** *"If OpenDKIM signed an email on Postfix, what could still cause `dkim=fail` at Gmail?"*
-  - **Expected Answer:** Downstream gateway modifying headers/body (e.g., legal disclaimer) breaking `bh=`, wrong selector or missing/truncated 2048-bit TXT record in DNS, or clock skew/key mismatch.
+> **Nilay's Spoken Answer:** "At Integrated Infosec, we had 4 distributed Wazuh SIEMs and an internal LibreNMS cluster monitoring 54 WAN links. I consolidated all outbound alerting into a Dockerized Postfix relay paired with OpenDKIM signing using RSA-256 (`rsa-sha256`), feeding automated tickets into Frappe Helpdesk. Placing the relay behind **non-SNAT FortiGate VIPs** ensured the firewall preserved the original sender IP instead of masking it with the firewall's internal interface IP—keeping relay ACLs, `Received` headers, audit trails, and SPF checks accurate."
+
+- **Checklist (Key Points to Hit):**
+  - Consolidated 4 Wazuh SIEMs + LibreNMS (54 WAN links) → Dockerized Postfix + OpenDKIM (RSA-256) → Frappe Helpdesk.
+  - **Non-SNAT FortiGate VIPs** preserve original source IP for ACLs, audit logs, and SPF/header diagnostics.
+
+**Follow-Up Probe:** *"If OpenDKIM signed an email on Postfix, what could still cause `dkim=fail` at Gmail?"*
+
+> **Nilay's Spoken Answer:** "First, a downstream security gateway or disclaimer tool modifying the message body or headers after signing—which breaks the `bh=` body hash, especially under `simple` canonicalization. Second, a DNS-side mistake on `<selector>._domainkey.<domain>`—like a wrong selector, missing or improperly split 2048-bit TXT record, or Cloudflare orange-cloud proxy enabled on a DKIM CNAME. Third, a key mismatch or revoked empty `p=` tag."
+
+- **Checklist (Key Points to Hit):** Downstream footer/MIME edit (`bh=` break), wrong selector/truncated >255-char DNS TXT/Cloudflare proxy, key mismatch.
 
 ### Part B — Protocol & DNS Troubleshooting (12 mins)
 **Interviewer Prompt 2:**
 > "A ProDMARC customer has `v=DMARC1; p=reject; rua=mailto:dmarc@prodmarc.in` and says their SaaS CRM emails are failing DMARC even though SPF passes. Why?"
 
-- **Expected Answer:** **SPF Alignment failure.** The SaaS CRM sends with its own `Return-Path` (`bounces@crm-vendor.com`), so SPF passes for `crm-vendor.com`, NOT the customer's `From:` domain. Under DMARC, SPF must both *pass* and *align*. Fix: configure DKIM signing with the customer's own domain (`d=customer.com`) or a custom `Return-Path` subdomain (`CNAME` to vendor) so alignment succeeds.
+> **Nilay's Spoken Answer:** "That's a classic **DMARC Alignment failure**. The SaaS CRM is sending with its own `Return-Path` domain—for example `bounces@crm-vendor.com`—so SPF passes for the CRM vendor's domain, NOT the customer's visible `From:` domain. Under DMARC, either SPF or DKIM must both *pass* and *align* with `RFC 5322.From`. To fix it, we enable custom DKIM signing on the CRM using the customer's own domain (`d=customer.com`), or configure a branded `Return-Path` subdomain (`CNAME` to the vendor) so alignment passes."
+
+- **Checklist (Key Points to Hit):** SPF passes on vendor `Return-Path`, not customer `From:`; DMARC requires pass + alignment; fix via custom DKIM (`d=customer.com`) or custom `Return-Path` CNAME.
 
 **Interviewer Prompt 3:**
 > "How do you audit a domain's MTA-STS, TLS-RPT, and check for Dangling DNS from the terminal?"
 
-- **Expected Answer:**
-  - `dig +short TXT _mta-sts.<domain>` and `curl https://mta-sts.<domain>/.well-known/mta-sts.txt` + `openssl s_client -connect mta-sts.<domain>:443` to verify SAN/chain.
-  - `dig +short TXT _smtp._tls.<domain>` for TLS-RPT (`v=TLSRPTv1; rua=...`).
-  - `dig sub.<domain> CNAME +noall +answer +comments` — if it points to an external cloud/SaaS host returning `NXDOMAIN`, that's a Dangling DNS takeover risk (ASM finding).
+> **Nilay's Spoken Answer:** "For **MTA-STS**, I run `dig +short TXT _mta-sts.<domain>` to verify `v=STSv1`, fetch `https://mta-sts.<domain>/.well-known/mta-sts.txt` with `curl` to check `mode` and `mx:` lines, and run `openssl s_client -connect mta-sts.<domain>:443 -servername mta-sts.<domain>`—plus `-starttls smtp` on port 25—to verify a valid public CA chain and SANs. For **TLS-RPT**, I run `dig +short TXT _smtp._tls.<domain>` to confirm `v=TLSRPTv1; rua=...`. And for **Dangling DNS**, I query `dig <sub.domain> CNAME +noall +answer +comments`—if an active CNAME points to a cloud/SaaS host returning `NXDOMAIN`, that's a subdomain takeover risk we flag in ASM."
+
+- **Checklist (Key Points to Hit):** `dig _mta-sts`, `curl mta-sts.txt`, `openssl s_client` (HTTPS + port 25 STARTTLS), `dig _smtp._tls`, `dig CNAME` checking `NXDOMAIN`.
 
 ### Part C — Threat & Header Triage (8 mins)
 **Interviewer Prompt 4:**
 > "Why did a customer receive a CEO wire-transfer phishing email even with `p=reject` on ProDMARC?"
 
-- **Expected Answer:** Distinguish **direct domain spoofing** (stopped by ProDMARC at `p=reject`) from **display-name spoofing** (`"CEO" <attacker@gmail.com>`) and **lookalike/cousin domains** (`acrne.com`, homoglyphs, combosquats like `acme-login.com`), where the attacker's own domain passes DMARC. Mitigation: gateway impersonation rules, `Reply-To` checks, **ProDISCOVER** (14+ lookalike categories + takedown evidence), and **ProPATROL** (one-click reporting & inbox-wide removal).
+> **Nilay's Spoken Answer:** "Because DMARC `p=reject` stops **direct domain spoofing**—where the attacker uses `@customer.com`—but BEC attackers bypass it in two ways. First, **display-name spoofing** (`"CEO Name" <attacker@gmail.com>`), which passes Gmail's own DMARC. Second, **lookalike or cousin domains** (like `acrne.com` or `acme-login.com`), where the attacker owns the domain and passes their own SPF, DKIM, and DMARC. To stop those, we use email gateway anti-impersonation and `Reply-To` checks, **ProDISCOVER** to detect lookalikes across 14+ categories for takedown, and **ProPATROL** for one-click employee reporting and inbox-wide removal."
 
 **Interviewer Prompt 5 (Progist-Specific):**
 > "How does ProDMARC handle a domain with 13 SPF lookups, and what else is in ProDMARC's Extend / Reputation modules?"
 
-- **Expected Answer:** In **Align**, ProDMARC compresses records via **SPF Flattening** or **SPF Macros** to drop lookups safely under 10 (e.g., `13 → 6`), plus offers **Single-Click Diagnostics** (send one test email to verify). In **Reputation**, **DNSBL Monitoring** catches blocklisted IPs before mail bounces; in **Extend**, **Dangling DNS** + **ASM Check** catch subdomain takeover risks and **TLS-RPT** flags broken/downgraded TLS sessions.
+> **Nilay's Spoken Answer:** "In ProDMARC's **Align** stage, we compress SPF records using **SPF Flattening** or **SPF Macros** to drop lookups safely under the RFC 7208 limit of 10—for instance 13 down to 6—and validate using **Single-Click Diagnostics**. Beyond alignment, the **Reputation** module runs **DNSBL monitoring and Sender Risk Scoring** so we catch a blocklisted IP before real emails bounce, while the **Extend** module adds **ProDMARC Dangling DNS** detection, **ASM Check** domain risk scoring, and **TLS-RPT** visibility."
 
 ---
 
@@ -63,30 +70,28 @@
 **Interviewer (Roleplaying VP of IT at a Banking Client):**
 > "We followed your ProDMARC onboarding guide and switched to `p=quarantine` this morning. Now our payment OTPs and invoices are going to customer spam folders! Fix this right now or we're rolling everything back."
 
-- **Expected Flow:**
-  1. **De-escalate & Triage Fast:** Acknowledge urgency; ask for 1 sample `.eml`/header or check ProDMARC `rua` failure spikes for the last 24h.
-  2. **Protect Business Continuity:** If revenue/OTP mail is actively impacted and alignment isn't fixed in 15 mins, advise an immediate temporary step-back (`p=none` or `pct=10`) while keeping `rua=` active.
-  3. **Root-Cause & Permanent Fix:** Identify the unaligned IP/vendor in `rua` (or SPF >10 lookup `PermError`), coordinate DNS TXT/CNAME fix on their DNS panel (watching for Cloudflare proxy / auto-append gotchas), verify via `dig`, then resume `p=quarantine` → `p=reject`.
+> **Nilay's Spoken Answer:** "I completely understand how critical payment OTPs and invoices are—our first priority is restoring delivery immediately. Please share one bounced or spammed sample header while I check your last 24 hours of ProDMARC `rua` reports right now. If an unaligned OTP gateway or an SPF `PermError` over 10 lookups can't be patched in the next 10–15 minutes, let's immediately step your `_dmarc` TXT record back to `p=none` (keeping `rua=` active) so customer emails land cleanly as soon as TTL expires. Then we'll fix that sender's DKIM/SPF alignment, verify live with `dig`, and ramp back up safely via `pct=`."
+
+- **Checklist (Expected Flow):**
+  1. De-escalate + ask for 1 sample `.eml`/header + check ProDMARC `rua` spikes.
+  2. Protect business continuity first (`p=none` or `pct=10` rollback while keeping `rua=`).
+  3. Fix alignment/SPF lookups/panel gotchas, verify with `dig`, then resume `p=quarantine` → `p=reject`.
 
 ### Scenario B — Executive / Non-Technical Stakeholder Briefing (8 mins)
 **Interviewer (Roleplaying Non-Technical CFO at an Indian Bank/Enterprise):**
 > "Why are we paying for ProDMARC, ProBIMI, and ProDISCOVER? Isn't our spam filter enough?"
 
-- **Expected Flow:**
-  - **No jargon:** Spam filters protect *inbound* mail to employees; **ProDMARC** protects *outbound* brand identity so scammers can't impersonate your domain to customers/vendors (stopping fraud and protecting deliverability).
-  - **MTA-STS + TLS-RPT:** Encrypts email in transit like HTTPS for email, preventing eavesdropping/downgrade.
-  - **ProBIMI:** Turns `p=reject` compliance into visible brand trust (verified SVG Tiny PS + VMC logo in inbox).
-  - **ProDISCOVER + ProPATROL:** Catches cousin/lookalike domains outside your own domain (which DMARC doesn't cover) and lets employees report suspicious emails in one click.
+> **Nilay's Spoken Answer:** "Great question—a spam filter is like the security guard checking **incoming** mail to your employees, whereas **ProDMARC** acts like passport control for your **outgoing** brand so fraudsters can't email your customers or vendors pretending to be your finance team. Alongside it, **MTA-STS** encrypts mail in transit like an armored truck, **ProBIMI** turns enforcement into your verified brand logo right inside customer inboxes, and **ProDISCOVER** plus **ProPATROL** catch lookalike fake domains outside your perimeter and let employees report suspicious mail in one click."
+
+- **Checklist (Expected Flow):** Zero RFC jargon; clear inbound vs outbound distinction; ProDMARC (brand protection) + MTA-STS (transit encryption) + ProBIMI (verified logo) + ProDISCOVER/ProPATROL (lookalikes & human reporting).
 
 ### Scenario C — Engineering / Product Escalation (7 mins)
 **Interviewer (ProDMARC Engineering Lead):**
 > "A customer says ProDMARC dashboard shows `DKIM fail` for a sender, but the customer insists their DNS is right. What do you send us before escalating?"
 
-- **Expected Escalation Packet:**
-  1. Tenant ID, domain, and UTC timestamp.
-  2. Raw email headers (`Authentication-Results`, `DKIM-Signature` `d=` and `s=`) + `rua` XML snippet.
-  3. Live `dig +short TXT <selector>._domainkey.<domain>` and `dig CNAME` output (proving whether DNS propagation/Cloudflare proxy/255-char split is clean).
-  4. Confirmation of what was already ruled out (no intermediate footer modification, no expired/revoked key).
+> **Nilay's Spoken Answer:** "Before escalating to Engineering, I package a complete reproducible ticket so you never have to chase basic info: first, the tenant ID, domain, and exact UTC timestamp; second, the full raw `.eml` or headers showing `Authentication-Results` and `DKIM-Signature` `d=` and `s=` tags, plus the matching `rua` XML snippet and ProDMARC UI screenshot; third, live `dig +short TXT <selector>._domainkey.<domain>` and `CNAME` outputs plus a **Record Change Timeline** check proving DNS propagation, 255-char splits, and grey-cloud DNS status; and fourth, confirmation that I already ruled out downstream body/footer modification or a revoked `p=` key."
+
+- **Checklist (Expected Escalation Packet):** Tenant + UTC timestamp, raw headers + `rua` XML + UI screenshot, live `dig` + Record Change Timeline proof, and ruled-out checks.
 
 ---
 
