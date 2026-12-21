@@ -31,14 +31,15 @@
 **Interviewer:** *"Walk me through the Dockerized Postfix + OpenDKIM relay behind non-SNAT FortiGate VIPs on your CV, and why non-SNAT mattered."*
 
 **Say this point by point:**
-1. **The problem:** We had 4 distributed Wazuh SIEMs and LibreNMS (54 WAN links) sending alerts separately.
-2. **What I built:** Consolidated them into one Dockerized **Postfix + OpenDKIM (RSA-256)** relay feeding tickets into **Frappe Helpdesk**.
-3. **Why non-SNAT VIPs mattered:** Normal SNAT hides the sender's IP behind the firewall's IP. Non-SNAT kept the **real source IP** visible for relay ACLs, logs, `Received` headers, and SPF accuracy.
+1. **The problem:** We had **4 external client Wazuh SIEMs** (RSBL, Yashraj Bio, Augmont, Shapoorji) **plus** our internal Wazuh Manager and LibreNMS NOC (monitoring 54 WAN endpoints) that needed centralized alerting.
+2. **What I built:** I consolidated them into a Dockerized **Postfix (`iirelay`, port 1587→587) + OpenDKIM** relay signing for `integratedinfosec.com` using a **2048-bit RSA key with SHA-256 (`rsa-sha256`)**, selector **`s=mail`**, and **`relaxed/relaxed`** canonicalization.
+3. **Why non-SNAT VIPs mattered:** Normal SNAT hides the sender's IP behind the firewall's internal IP. Setting `nat disable` (**non-SNAT**) on our FortiGate VIP policy preserved the **inbound client WAN IPs** so **Postfix `mynetworks` ACLs and logs** verified real senders instead of the firewall IP.
+4. **How tickets are created:** Postfix delivers those DKIM-signed alerts over **TLS (port 25)** to **`support@integratedinfosec.com` on Microsoft 365**, which **Frappe Helpdesk** polls to auto-create support tickets. *(Outbound M365 SPF validates our Vashi WAN egress IP.)*
 
 **Follow-up:** *"If OpenDKIM signed it, what could still cause `dkim=fail` at Gmail?"*
 **Say this point by point:**
-1. **Body changed in transit:** A downstream gateway added a legal footer, breaking the **`bh=`** body hash (especially with `c=simple`).
-2. **DNS record error:** Wrong selector, unsplit >255-char 2048-bit TXT key, or **Cloudflare orange-cloud proxy** on a DKIM CNAME.
+1. **Body changed in transit:** A downstream gateway added a legal footer, breaking the **`bh=`** body hash (especially under `simple` canonicalization—that's why I use **`relaxed/relaxed`**).
+2. **DNS record error:** Wrong selector (e.g., querying `s1` instead of `s=mail`), unsplit >255-char 2048-bit TXT key, or **Cloudflare orange-cloud proxy** on a DKIM CNAME.
 3. **Key issue:** Mismatched or revoked (empty `p=`) public key.
 
 ---
@@ -57,11 +58,11 @@
 **Interviewer:** *"How do you check MTA-STS, TLS-RPT, and Dangling DNS from the terminal?"*
 
 **Say this point by point:**
-1. **MTA-STS DNS:** `dig +short TXT _mta-sts.<domain>` (check `v=STSv1`).
-2. **MTA-STS Policy:** `curl https://mta-sts.<domain>/.well-known/mta-sts.txt` (check `mode` and `mx:`).
-3. **TLS Certs:** Run `openssl s_client` on port `443` (`mta-sts.<domain>`) and port `25 -starttls smtp` (MX server) to confirm a valid public CA cert and SAN.
-4. **TLS-RPT:** `dig +short TXT _smtp._tls.<domain>` (check `v=TLSRPTv1; rua=...`).
-5. **Dangling DNS:** `dig sub.<domain> CNAME +noall +answer +comments` — if it points to a deleted cloud target returning **`NXDOMAIN`**, it's a subdomain takeover risk.
+1. **MTA-STS DNS:** Use `dig` to check the `_mta-sts` TXT record (`v=STSv1`).
+2. **MTA-STS Policy:** Fetch the `mta-sts.txt` policy file over HTTPS (`curl`) to check `mode` (`testing` or `enforce`) and allowed `mx:` hostnames.
+3. **TLS Certs:** Run `openssl s_client` on HTTPS (port 443) and SMTP `STARTTLS` (port 25) to verify a valid public CA cert and matching hostname (`SAN`).
+4. **TLS-RPT:** Use `dig` to check `_smtp._tls` TXT (`v=TLSRPTv1; rua=...`).
+5. **Dangling DNS:** Query the subdomain's `CNAME` with `dig`—if it points to a deleted cloud target returning **`NXDOMAIN`**, it's a subdomain takeover risk.
 
 ---
 

@@ -824,8 +824,8 @@ class PrepHandler(http.server.BaseHTTPRequestHandler):
                 "<strong>Step 2 · 9 Plain-English Lessons</strong>"
                 "<span>Short point-by-point lessons with diagrams and Tap-to-Reveal quizzes.</span></a>",
                 '<a class="card" href="/doc/qa">'
-                "<strong>Step 3 · 40 Simple Interview Q&amp;A</strong>"
-                "<span>Point-by-point answers for Email Security, Progist.net, your CV, and HR.</span></a>",
+                "<strong>Step 3 · 40 Easy-Memory Q&amp;A (iPhone Edition)</strong>"
+                "<span>3 blocks per question: Simple Meaning + What to Say + If I Blank Out keywords.</span></a>",
                 '<a class="card" href="/doc/mock">'
                 "<strong>Step 4 · 2-Round Mock Script + Rubric</strong>"
                 "<span>Step-by-step spoken answers for Round 1 (Tech) and Round 2 (CSM).</span></a>",
